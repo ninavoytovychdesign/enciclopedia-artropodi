@@ -91,7 +91,7 @@ h3{font:600 clamp(28px,3vw,40px)/1.08 "Inter Tight",sans-serif;letter-spacing:-.
 .sexbar button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .nosx{margin:0 0 12px;padding:10px 16px;font-size:14px;color:var(--mute);background:var(--bg);border-radius:999px;display:inline-block}
 .plate .im{border-radius:18px;overflow:hidden;background:light-dark(#e7e8e4,#262b27);aspect-ratio:4/3}
-.plate .im img{width:100%;height:100%;object-fit:contain}
+.plate .im{position:relative}.plate .im img{width:100%;height:100%;object-fit:cover;display:block;position:relative}.plate .im .bg{position:absolute;inset:0;display:none;filter:blur(22px) saturate(1.1);transform:scale(1.2)}.plate .im.fit .bg{display:block}.plate .im.fit #pimg{object-fit:contain}
 .plate figcaption{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:light-dark(#4f5551,#b5bbb6);padding:12px 4px 14px}
 .plate figcaption a{color:inherit}
 .fact{margin:48px 0 0;background:var(--plate);border-radius:28px;padding:28px 32px 30px}
@@ -235,6 +235,7 @@ function anatInit(o,s){
  const rest=()=>{const svg=wrap.querySelector('svg');if(!svg)return;svg.classList.remove('act');svg.querySelectorAll('.an-ins [data-p]').forEach(g=>g.classList.remove('on'));const t=svg.querySelector('.an-tip');if(t)t.style.display='none'};
  document.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{k=b.dataset.ak;draw()});
  draw()}
+const FIT=new Set(["acherontia-atropos-m", "cerambyx-cerdo", "cerambyx-cerdo-m", "cerambyx-cerdo-f", "empusa-pennata", "empusa-pennata-m", "idolomantis-diabolica-f", "idolomantis-diabolica-m", "carausius-morosus-f", "carausius-morosus-m", "culex-pipiens-m", "bacillus-rossius-m", "eurycantha-calcarata-f", "lithobius-forficatus-f", "oxidus-gracilis-m", "scolopendra-cingulata-m", "tachypodoiulus-niger-f", "aglais-io-f", "sphodromantis-viridis-m", "mantis-religiosa-m", "hymenopus-coronatus-m", "extatosoma-tiaratum-m", "leiobunum-rotundum-f", "cicada-orni-m", "cicada-orni-f", "narceus-americanus", "scarabaeus-sacer"]);
 function species(o){
  const s=o.sub,g=o.g,L=s.items;
  top(g.id,'');
@@ -246,15 +247,15 @@ function species(o){
  const cred=(v)=>`Foto: ${esc(v[2])}, ${LIC[v[1]]||esc(v[1])}, <a href="https://www.inaturalist.org/photos/${v[0]}" target="_blank" rel="noopener">iNaturalist</a>`;
  app.innerHTML=`<article class="sp">
  <div class="sp-head">${crumbs([g.id,g.n],[s.id,s.n],[o.s,o.n])}<h2>${esc(o.n)}</h2><p class="sci">${esc(o.sci)}</p></div>
- <figure class="plate" style="margin:0">${sx?`<div class="sexbar" role="group" aria-label="Maschio o femmina">${sx.m&&sx.f?`<button data-sx="m">♂ Maschio</button><button data-sx="f">♀ Femmina</button>`:sx.m?`<button data-sx="m">♂ Maschio</button><span class="sxmiss">Foto della femmina non ancora trovata</span>`:`<button data-sx="f">♀ Femmina</button><span class="sxmiss">Foto del maschio non ancora trovata</span>`}</div>`:`<p class="nosx">Per questa specie non ci sono foto separate di maschio e femmina.</p>`}<div class="im"><img id="pimg" src="${img(o.s)}" alt="${esc(o.n)}"></div><figcaption><span id="pcap"><i>${esc(o.sci)}</i></span><span id="pcred">${cred([o.pid,o.lic,o.by])}</span></figcaption></figure>
+ <figure class="plate" style="margin:0">${sx?`<div class="sexbar" role="group" aria-label="Maschio o femmina">${sx.m&&sx.f?`<button data-sx="m">♂ Maschio</button><button data-sx="f">♀ Femmina</button>`:sx.m?`<button data-sx="m">♂ Maschio</button><span class="sxmiss">Foto della femmina non ancora trovata</span>`:`<button data-sx="f">♀ Femmina</button><span class="sxmiss">Foto del maschio non ancora trovata</span>`}</div>`:`<p class="nosx">Per questa specie non ci sono foto separate di maschio e femmina.</p>`}<div class="im" id="pim"><img class="bg" id="pbg" src="${img(o.s)}" alt="" aria-hidden="true"><img id="pimg" src="${img(o.s)}" alt="${esc(o.n)}"></div><figcaption><span id="pcap"><i>${esc(o.sci)}</i></span><span id="pcred">${cred([o.pid,o.lic,o.by])}</span></figcaption></figure>
  <dl class="kv sp-facts">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
  </article>
  <section class="fact"><h3>Lo sapevi?</h3><p>${esc(o.fact)}</p></section>
  ${anat(o,s)}
  <section class="others"><h3>${esc(s.alt)}</h3><div class="grid">${L.filter(x=>x!==o).map(x=>card(x.s,x.s,'',x.n,x.sci,x.size)).join('')}</div></section>`;
- anatInit(o,s);
+ anatInit(o,s);document.getElementById('pim').classList.toggle('fit',FIT.has(o.s));
  if(sx){const bs=[...document.querySelectorAll('.sexbar button')],pi=document.getElementById('pimg'),pc=document.getElementById('pcap'),pr=document.getElementById('pcred');
-  const pick=k=>{const v=sx[k];if(!v)return;pi.src=img(o.s+'-'+k);pi.alt=`${o.n}, ${k==='m'?'maschio':'femmina'}`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML=cred(v);bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)})};
+  const pick=k=>{const v=sx[k];if(!v)return;pi.src=img(o.s+'-'+k);document.getElementById('pbg').src=pi.src;document.getElementById('pim').classList.toggle('fit',FIT.has(o.s+'-'+k));pi.alt=`${o.n}, ${k==='m'?'maschio':'femmina'}`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML=cred(v);bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)})};
   bs.forEach(b=>b.onclick=()=>pick(b.dataset.sx));pick(sx.m?'m':'f');}
 }
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
