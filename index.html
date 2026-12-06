@@ -123,6 +123,11 @@ footer .wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:36
 .an-plate{margin:0;background:var(--plate);border-radius:28px;padding:20px 28px 0}
 .an-plate svg{width:100%;height:auto;display:block;max-height:620px}.an-svgw{display:flex;justify-content:center;min-height:200px}.an-svgw svg{max-width:100%}.an-sxb{display:flex;margin:0 0 8px;background:var(--bg);border-radius:999px;padding:5px;gap:4px;max-width:340px}.an-sxb button{flex:1;font:500 16px Inter,sans-serif;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap}.an-sxb button.on{background:var(--forest);color:#fff}.an-sxb button:hover:not(.on){background:var(--line)}
 .an-plate figcaption{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:14px 0 18px;font-size:13px;color:var(--mute)}
+.an-svgw svg [data-p]{transition:opacity .25s,filter .25s}
+.an-svgw svg.act .an-ins [data-p]:not(.on){opacity:.34;filter:grayscale(1) brightness(1.25)}
+.an-svgw svg.act .an-ins [data-p].on{filter:drop-shadow(0 0 4px rgba(169,216,107,.95)) drop-shadow(0 0 10px rgba(169,216,107,.6))}
+.an-tip{pointer-events:none}.an-hs .an-tip text{text-anchor:start}.an-tip .t1{fill:#fff;font-family:Inter,sans-serif;font-weight:600;dominant-baseline:central}.an-tip .t2{fill:#a9d86b;font-family:Inter,sans-serif;font-style:italic;dominant-baseline:central}
+.an-svgw .an-ins [data-p]{cursor:pointer}
 .an-hs g{cursor:pointer}
 .an-hs .halo{fill:none;stroke:#9fd45b;stroke-width:1.5;opacity:0;transition:opacity .2s}
 .an-hs .dot{fill:#fff;stroke:#1f3a2e;stroke-width:1.6;transition:fill .2s}
@@ -206,15 +211,23 @@ function anatInit(o,s){
  if(sexes.length>1)sxb.innerHTML=`<button data-ak="m">♂ Maschio</button><button data-ak="f">♀ Femmina</button>`;else if(sexes.length===1)sxb.innerHTML=`<button data-ak="${k}" class="on">${k==='m'?'♂ Maschio':'♀ Femmina'}</button>`;else sxb.remove();
  const set=i=>{const P=cur.ps,p=P[i];document.getElementById('anM').textContent=`${pad(i+1)} / ${pad(P.length)} · ${SP?(k==='m'?'Maschio':'Femmina'):'Schema generale'}`;
   document.getElementById('anT').textContent=p[1];document.getElementById('anL').textContent=p[2];document.getElementById('anD').textContent=p[3];
-  document.querySelectorAll('[data-an]').forEach(e=>{const on=+e.dataset.an===i;e.classList.toggle('on',on);if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on)})};
+  document.querySelectorAll('[data-an]').forEach(e=>{const on=+e.dataset.an===i;e.classList.toggle('on',on);if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on)});
+  const svg=wrap.querySelector('svg');if(!svg)return;const gs=[...svg.querySelectorAll('.an-ins [data-p], g.part[data-part]')];let tg=gs.filter(g=>+g.dataset.p===p[0]);if(!tg.length)tg=gs.filter(g=>+g.dataset.p===8);
+  svg.classList.add('act');gs.forEach(g=>g.classList.toggle('on',tg.includes(g)));
+  const tip=svg.querySelector('.an-tip'),r=+svg.querySelector('.an-hs .dot').getAttribute('r'),x=p[4][0],y=p[4][1];tip.style.display='';
+  const t1=tip.querySelector('.t1'),t2=tip.querySelector('.t2'),fs=r*1.15;t1.textContent=p[1];t2.textContent=p[2];[t1,t2].forEach(t=>t.style.fontSize=fs+'px');
+  const w1=t1.getComputedTextLength(),w2=t2.getComputedTextLength(),W=w1+w2+fs*2.2,H=fs*2.3,vb=svg.viewBox.baseVal;let tx=x+r*1.9;if(tx+W>vb.x+vb.width)tx=x-r*1.9-W;
+  tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',y-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
+  t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',y);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',y)};
  const draw=()=>{cur=SP?SP[k]:A;const P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg'),hs=svg.querySelector('.an-hs');
-  hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('');
+  hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
   svg.removeAttribute('viewBox');const b=svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
   const vw=Math.max(b.width,b.height*.62)+2*m,r=Math.max(9,13*vw/400);
   hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');
   document.getElementById('anC').innerHTML=P.map((p,i)=>`<button data-an="${i}">${i+1} · ${p[1]}</button>`).join('');
   document.getElementById('anCap').innerHTML=SP?`${k==='m'?'♂':'♀'} · <i>${esc(o.sci)}</i>`:'Schema generale del gruppo';document.getElementById('anCap2').innerHTML=`<i>${esc(o.fam||A.lat||'')}</i>`;
-  document.querySelectorAll('[data-an]').forEach(e=>{e.onclick=()=>set(+e.dataset.an);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();set(+e.dataset.an)}}});
+  svg.querySelectorAll('.an-ins [data-p]').forEach(g=>{g.onmouseenter=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)set(i)}});
+  document.querySelectorAll('[data-an]').forEach(e=>{e.onmouseenter=()=>set(+e.dataset.an);e.onclick=()=>set(+e.dataset.an);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();set(+e.dataset.an)}}});
   document.querySelectorAll('[data-ak]').forEach(b=>{const on=b.dataset.ak===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const c=P.findIndex(p=>p[1]==='Capo');set(c<0?0:c)};
  document.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{k=b.dataset.ak;draw()});
