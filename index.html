@@ -273,7 +273,9 @@ function species(o){
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function results(raw){
  const k=norm(raw);top('','');
- const r=Object.values(SP).filter(o=>norm(o.n+' '+o.sci+' '+o.sub.n+' '+o.g.n).includes(k));
+ const qs=k.split(/[^a-z0-9]+/).filter(Boolean),W=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+ const hit=t=>{const w=W(t);return qs.length&&qs.every(x=>w.some(y=>y.startsWith(x)))};
+ const r=Object.values(SP).filter(o=>hit(o.n)||hit(o.sci)).sort((x,y)=>(norm(y.n).startsWith(k)-norm(x.n).startsWith(k))||x.n.localeCompare(y.n,'it'));
  app.innerHTML=`<div class="listhead"><div><p class="eye">Ricerca · ${r.length} ${r.length===1?'specie trovata':'specie trovate'}</p><h1>“${esc(raw)}”</h1></div></div>`+(r.length?`<div class="grid">${r.map((o,i)=>card(o.s,o.s,two(i+1),o.n,o.sci,o.sub.n)).join('')}</div>`:`<div class="empty">Nessuna specie trovata. Prova con il nome comune o scientifico, per esempio “cervo volante” o “Lucanus”.</div>`);
 }
 const hdr=document.querySelector('header'),sbtn=document.getElementById('sbtn');
