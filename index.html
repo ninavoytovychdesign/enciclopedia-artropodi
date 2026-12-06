@@ -87,6 +87,8 @@ h3{font:600 clamp(28px,3vw,40px)/1.08 "Inter Tight",sans-serif;letter-spacing:-.
 .sexbar button.on{background:var(--forest);color:#fff}
 .sexbar button:hover:not(.on):not(:disabled){background:var(--line)}
 .sexbar button:disabled{color:var(--mute);cursor:not-allowed;text-decoration:line-through;opacity:.7}
+.im .noph{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mute);font-size:16px;text-align:center;padding:24px}
+.im .noph[hidden]{display:none}
 .sexbar .sxmiss{flex:1;text-align:center;align-self:center;padding:0 12px;font-size:13px;line-height:1.3;color:var(--mute)}
 .sexbar button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .nosx{margin:0 0 12px;padding:10px 16px;font-size:14px;color:var(--mute);background:var(--bg);border-radius:999px;display:inline-block}
@@ -259,7 +261,7 @@ function species(o){
  const cred=(v)=>`Foto: ${esc(v[2])}, ${LIC[v[1]]||esc(v[1])}, <a href="https://www.inaturalist.org/photos/${v[0]}" target="_blank" rel="noopener">iNaturalist</a>`;
  app.innerHTML=`<article class="sp">
  <div class="sp-head">${KOF[o.s]?crumbs([g.id,g.n],[s.id,s.n],[KOF[o.s].id,KOF[o.s].n.replace('Millepiedi ','').replace(/^./,c=>c.toUpperCase())],[o.s,o.n]):crumbs([g.id,g.n],[s.id,s.n],[o.s,o.n])}<h2>${esc(o.n)}</h2><p class="sci">${esc(o.sci)}</p></div>
- <figure class="plate" style="margin:0">${sx?`<div class="sexbar" role="group" aria-label="Maschio o femmina">${sx.m&&sx.f?`<button data-sx="m">♂ Maschio</button><button data-sx="f">♀ Femmina</button>`:sx.m?`<button data-sx="m">♂ Maschio</button><span class="sxmiss">Foto della femmina non ancora trovata</span>`:`<button data-sx="f">♀ Femmina</button><span class="sxmiss">Foto del maschio non ancora trovata</span>`}</div>`:`<p class="nosx">Per questa specie non ci sono foto separate di maschio e femmina.</p>`}<div class="im" id="pim"><img class="bg" id="pbg" src="${img(o.s)}" alt="" aria-hidden="true"><img id="pimg" src="${img(o.s)}" alt="${esc(o.n)}"></div><figcaption><span id="pcap"><i>${esc(o.sci)}</i></span><span id="pcred">${cred([o.pid,o.lic,o.by])}</span></figcaption></figure>
+ <figure class="plate" style="margin:0">${sx?`<div class="sexbar" role="group" aria-label="Maschio o femmina"><button data-sx="m">♂ Maschio</button><button data-sx="f">♀ Femmina</button></div>`:`<p class="nosx">Per questa specie non ci sono foto separate di maschio e femmina.</p>`}<div class="im" id="pim"><img class="bg" id="pbg" src="${img(o.s)}" alt="" aria-hidden="true"><img id="pimg" src="${img(o.s)}" alt="${esc(o.n)}"><div class="noph" id="pnoph" hidden><span>Foto non ancora trovata</span></div></div><figcaption><span id="pcap"><i>${esc(o.sci)}</i></span><span id="pcred">${cred([o.pid,o.lic,o.by])}</span></figcaption></figure>
  <dl class="kv sp-facts">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
  </article>
  <section class="fact"><h3>Lo sapevi?</h3><p>${esc(o.fact)}</p></section>
@@ -267,7 +269,7 @@ function species(o){
  <section class="others"><h3>${esc(s.alt)}</h3><div class="grid">${L.filter(x=>x!==o).map(x=>card(x.s,x.s,'',x.n,x.sci,x.size)).join('')}</div></section>`;
  anatInit(o,s);document.getElementById('pim').classList.toggle('fit',FIT.has(o.s));
  if(sx){const bs=[...document.querySelectorAll('.sexbar button')],pi=document.getElementById('pimg'),pc=document.getElementById('pcap'),pr=document.getElementById('pcred');
-  const pick=k=>{const v=sx[k];if(!v)return;pi.src=img(o.s+'-'+k);document.getElementById('pbg').src=pi.src;document.getElementById('pim').classList.toggle('fit',FIT.has(o.s+'-'+k));pi.alt=`${o.n}, ${k==='m'?'maschio':'femmina'}`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML=cred(v);bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)})};
+  const pick=k=>{const v=sx[k],np=document.getElementById('pnoph');np.hidden=!!v;if(!v){np.querySelector('span').textContent=`Foto ${k==='m'?'del maschio':'della femmina'} non ancora trovata`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML='';bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)});return}pi.src=img(o.s+'-'+k);document.getElementById('pbg').src=pi.src;document.getElementById('pim').classList.toggle('fit',FIT.has(o.s+'-'+k));pi.alt=`${o.n}, ${k==='m'?'maschio':'femmina'}`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML=cred(v);bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)})};
   bs.forEach(b=>b.onclick=()=>pick(b.dataset.sx));pick(sx.m?'m':'f');}
 }
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
