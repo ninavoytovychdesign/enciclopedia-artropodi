@@ -250,9 +250,9 @@ function species(o){
  <dl class="kv sp-facts">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
  </article>
  <section class="fact"><h3>Lo sapevi?</h3><p>${esc(o.fact)}</p></section>
- ${g.id==='insetti'?anat(o,s):''}
+ ${anat(o,s)}
  <section class="others"><h3>${esc(s.alt)}</h3><div class="grid">${L.filter(x=>x!==o).map(x=>card(x.s,x.s,'',x.n,x.sci,x.size)).join('')}</div></section>`;
- if(g.id==='insetti')anatInit(o,s);
+ anatInit(o,s);
  if(sx){const bs=[...document.querySelectorAll('.sexbar button')],pi=document.getElementById('pimg'),pc=document.getElementById('pcap'),pr=document.getElementById('pcred');
   const pick=k=>{const v=sx[k];if(!v)return;pi.src=img(o.s+'-'+k);pi.alt=`${o.n}, ${k==='m'?'maschio':'femmina'}`;pc.innerHTML=`${k==='m'?'♂ Maschio':'♀ Femmina'} · <i>${esc(o.sci)}</i>`;pr.innerHTML=cred(v);bs.forEach(b=>{b.classList.toggle('on',b.dataset.sx===k);b.setAttribute('aria-pressed',b.dataset.sx===k)})};
   bs.forEach(b=>b.onclick=()=>pick(b.dataset.sx));pick(sx.m?'m':'f');}
