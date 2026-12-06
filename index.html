@@ -206,7 +206,7 @@ return `<section class="anat" id="anatSec"><h3>Com’è fatto il suo corpo</h3><
 function anatInit(o,s){
  if(!window.ANS){window.addEventListener('ansload',()=>{const el=document.getElementById('anatSec');if(el&&location.hash==='#'+o.s){el.outerHTML=anat(o,s);anatInit(o,s)}},{once:true});return}
  const SP=window.ANS[o.s],A=SP||ANO[s.id];const wrap=document.querySelector('.an-svgw');if(!A||!wrap)return;const pad=x=>String(x).padStart(2,'0');
- const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur;
+ const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur,pin=-1;
  const sxb=document.querySelector('.an-sxb');
  if(sexes.length>1)sxb.innerHTML=`<button data-ak="m">♂ Maschio</button><button data-ak="f">♀ Femmina</button>`;else if(sexes.length===1)sxb.innerHTML=`<button data-ak="${k}" class="on">${k==='m'?'♂ Maschio':'♀ Femmina'}</button>`;else sxb.remove();
  const set=i=>{const P=cur.ps,p=P[i];document.getElementById('anM').textContent=`${pad(i+1)} / ${pad(P.length)} · ${SP?(k==='m'?'Maschio':'Femmina'):'Schema generale'}`;
@@ -216,9 +216,9 @@ function anatInit(o,s){
   svg.classList.add('act');gs.forEach(g=>g.classList.toggle('on',tg.includes(g)));
   const tip=svg.querySelector('.an-tip'),r=+svg.querySelector('.an-hs .dot').getAttribute('r'),x=p[4][0],y=p[4][1];tip.style.display='';
   const t1=tip.querySelector('.t1'),t2=tip.querySelector('.t2'),fs=r*1.15;t1.textContent=p[1];t2.textContent=p[2];[t1,t2].forEach(t=>t.style.fontSize=fs+'px');
-  const w1=t1.getComputedTextLength(),w2=t2.getComputedTextLength(),W=w1+w2+fs*2.2,H=fs*2.3,vb=svg.viewBox.baseVal;let tx=x+r*1.9;if(tx+W>vb.x+vb.width)tx=x-r*1.9-W;
-  tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',y-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
-  t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',y);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',y)};
+  const w1=t1.getComputedTextLength(),w2=t2.getComputedTextLength(),W=w1+w2+fs*2.2,H=fs*2.3,vb=svg.viewBox.baseVal;let tx=x+r*1.9,ty=y;if(tx+W>vb.x+vb.width)tx=x-r*1.9-W;if(tx<vb.x){tx=Math.min(Math.max(x-W/2,vb.x+2),vb.x+vb.width-W-2);ty=y-r*1.9-H/2;if(ty-H/2<vb.y)ty=y+r*1.9+H/2}
+  tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',ty-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
+  t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',ty);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',ty)};
  const draw=()=>{cur=SP?SP[k]:A;const P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg'),hs=svg.querySelector('.an-hs');
   hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
   svg.removeAttribute('viewBox');const b=svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
@@ -226,10 +226,13 @@ function anatInit(o,s){
   hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');
   document.getElementById('anC').innerHTML=P.map((p,i)=>`<button data-an="${i}">${i+1} · ${p[1]}</button>`).join('');
   document.getElementById('anCap').innerHTML=SP?`${k==='m'?'♂':'♀'} · <i>${esc(o.sci)}</i>`:'Schema generale del gruppo';document.getElementById('anCap2').innerHTML=`<i>${esc(o.fam||A.lat||'')}</i>`;
-  svg.querySelectorAll('.an-ins [data-p]').forEach(g=>{g.onmouseenter=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)set(i)}});
-  document.querySelectorAll('[data-an]').forEach(e=>{e.onmouseenter=()=>set(+e.dataset.an);e.onclick=()=>set(+e.dataset.an);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();set(+e.dataset.an)}}});
+  svg.querySelectorAll('.an-ins [data-p]').forEach(g=>{g.onmouseenter=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)set(i)};g.onclick=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)pick(i)}});
+  document.querySelectorAll('[data-an]').forEach(e=>{e.onmouseenter=()=>set(+e.dataset.an);e.onclick=()=>pick(+e.dataset.an);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(+e.dataset.an)}}});
+  [wrap,document.getElementById('anC')].forEach(z=>z.onmouseleave=()=>{if(pin>=0)set(pin);else rest()});
   document.querySelectorAll('[data-ak]').forEach(b=>{const on=b.dataset.ak===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const c=P.findIndex(p=>p[1]==='Capo');set(c<0?0:c)};
+  const c=P.findIndex(p=>p[1]==='Capo');pin=-1;set(c<0?0:c);rest()};
+ const pick=i=>{if(pin===i){pin=-1;rest()}else{pin=i;set(i)}};
+ const rest=()=>{const svg=wrap.querySelector('svg');if(!svg)return;svg.classList.remove('act');svg.querySelectorAll('.an-ins [data-p]').forEach(g=>g.classList.remove('on'));const t=svg.querySelector('.an-tip');if(t)t.style.display='none'};
  document.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{k=b.dataset.ak;draw()});
  draw()}
 function species(o){
