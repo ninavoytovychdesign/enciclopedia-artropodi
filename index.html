@@ -104,6 +104,7 @@ h3{font:600 clamp(28px,3vw,40px)/1.08 "Inter Tight",sans-serif;letter-spacing:-.
 .empty{padding:34px;background:var(--plate);border-radius:24px}
 .sbox{grid-area:search;justify-self:end;display:none}
 .sbtn{display:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--plate);color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
+.mbr{display:none}.sbox{gap:8px}.mbtn .ic-close{display:none}header.menu .mbtn .ic-open{display:none}header.menu .mbtn .ic-close{display:block}
 .sbtn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .search{grid-area:search;justify-self:end;display:flex;align-items:center;gap:10px;width:100%;max-width:270px;background:var(--plate);border:1.5px solid var(--plate);border-radius:12px;padding:0 14px;color:var(--mute);cursor:text}
 .search input{border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;flex:1;min-width:0;min-height:44px;outline:none;padding:0}
@@ -112,7 +113,7 @@ h3{font:600 clamp(28px,3vw,40px)/1.08 "Inter Tight",sans-serif;letter-spacing:-.
 .search:hover{border-color:var(--line)}
 .search:focus-within{border-color:var(--forest-ink);background:var(--bg);color:var(--forest-ink)}
 @media(max-width:960px){header .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand search" "nav nav";gap:10px 16px;padding-top:16px;padding-bottom:6px}nav.top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 -12px}nav.top a{padding:0 6px}.search{width:260px}}
-@media(max-width:600px){.sbox{display:flex}.sbtn{display:inline-flex}.search{display:none}header.open .wrap{grid-template-areas:"brand search" "find find" "nav nav"}header.open .search{display:flex;grid-area:find;width:100%;max-width:none}header.open .sbtn{background:var(--forest);color:#fff}nav.top{margin:0 -6px}nav.top a{font-size:15px;padding:0 2px}.brand{font-size:19px}}
+@media(max-width:600px){.sbox{display:flex}.sbtn{display:inline-flex}.search{display:none}header.open .wrap{grid-template-areas:"brand search" "find find" "nav nav"}header.open .search{display:flex;grid-area:find;width:100%;max-width:none}header.open #sbtn{background:var(--forest);color:#fff}.mbr{display:inline}.brand{font-size:19px;line-height:1.15}header .wrap{padding-bottom:16px}nav.top{display:none}header.menu .wrap{grid-template-areas:"brand search" "nav nav"}header.menu nav.top{display:flex;flex-direction:column;gap:0;margin:6px 0 0;border-top:1px solid var(--line)}header.menu nav.top a{justify-content:flex-start;font-size:18px;min-height:52px;padding:0 4px;border:0;border-bottom:1px solid var(--line)}header.menu nav.top a:last-child{border-bottom:0}header.menu nav.top a[aria-current]{color:var(--forest-ink);font-weight:600}header.menu nav.top a[aria-current]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:12px}header.menu .mbtn{background:var(--forest);color:#fff}}
 footer .wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:36px;font-size:14px;color:var(--mute)}
 @media(max-width:860px){.sp{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "plate" "facts";gap:0}.sp .plate{margin-top:22px}.fact{margin-top:36px;padding:22px 22px 24px}.others{margin-top:36px}}
 @media(max-width:700px){main.wrap{padding-top:30px}.sexbar{max-width:none}}
@@ -154,9 +155,9 @@ footer .wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:36
 </head>
 <body>
 <header><div class="wrap">
- <a class="brand" href="#">Enciclopedia degli artropodi</a>
+ <a class="brand" href="#">Enciclopedia <br class="mbr">degli artropodi</a>
  <nav class="top" id="nav" aria-label="Gruppi"></nav>
- <div class="sbox"><button class="sbtn" id="sbtn" aria-label="Cerca una specie" aria-expanded="false" aria-controls="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+ <div class="sbox"><button class="sbtn" id="sbtn" aria-label="Cerca una specie" aria-expanded="false" aria-controls="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="sbtn mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <label class="search" id="find" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca una specie" autocomplete="off" aria-label="Cerca una specie per nome comune o scientifico"></label>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -281,7 +282,12 @@ function results(raw){
  app.innerHTML=`<div class="listhead"><div><p class="eye">Ricerca · ${r.length} ${r.length===1?'specie trovata':'specie trovate'}</p><h1>“${esc(raw)}”</h1></div></div>`+(r.length?`<div class="grid">${r.map((o,i)=>card(o.s,o.s,two(i+1),o.n,o.sci,o.sub.n)).join('')}</div>`:`<div class="empty">Nessuna specie trovata. Prova con il nome comune o scientifico, per esempio “cervo volante” o “Lucanus”.</div>`);
 }
 const hdr=document.querySelector('header'),sbtn=document.getElementById('sbtn');
-sbtn.addEventListener('click',()=>{const o=hdr.classList.toggle('open');sbtn.setAttribute('aria-expanded',o);if(o)q.focus();else{q.value='';route()}});
+const mbtn=document.getElementById('mbtn'),setMenu=o=>{hdr.classList.toggle('menu',o);mbtn.setAttribute('aria-expanded',o)};
+mbtn.addEventListener('click',()=>{const o=!hdr.classList.contains('menu');if(o&&hdr.classList.contains('open')){hdr.classList.remove('open');sbtn.setAttribute('aria-expanded',false)}setMenu(o)});
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hdr.classList.contains('menu')){setMenu(false);mbtn.focus()}});
+window.addEventListener('hashchange',()=>setMenu(false));
+sbtn.addEventListener('click',()=>{setMenu(false);const o=hdr.classList.toggle('open');sbtn.setAttribute('aria-expanded',o);if(o)q.focus();else{q.value='';route()}});
 q.addEventListener('input',()=>{const v=q.value.trim();if(v.length>=2)results(v);else if(!v)route()});
 function route(){
  q.value='';
