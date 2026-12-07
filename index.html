@@ -161,6 +161,19 @@ footer .wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:36
 <script src="i18n.js"></script>
 <script src="ciclo.js"></script><script src="ranges.js"></script>
 <script src="anat.js" defer></script>
+<style>@media(min-width:601px){
+header .wrap{position:relative;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand search tools";gap:12px 16px;padding-top:20px;padding-bottom:20px}
+.search{grid-area:search}
+.sbox{display:flex}.sbtn{display:none}.mbtn{display:inline-flex}
+nav.top{display:none}
+header.menu nav.top{display:flex;flex-direction:column;gap:0;position:absolute;z-index:60;top:calc(100% - 8px);right:max(4vw,16px);min-width:280px;margin:0;padding:8px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px rgba(20,40,30,.14)}
+header.menu nav.top a{justify-content:flex-start;font-size:17px;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid var(--line);margin:0}
+header.menu nav.top a:last-child{border-bottom:0}
+header.menu nav.top a:hover{color:var(--forest-ink)}
+header.menu nav.top a[aria-current]{color:var(--forest-ink);font-weight:600}
+header.menu nav.top a[aria-current]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:12px;flex:none}
+header.menu .mbtn{background:var(--forest);color:#fff}
+}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -336,7 +349,7 @@ const mbtn=document.getElementById('mbtn'),setMenu=o=>{hdr.classList.toggle('men
 mbtn.addEventListener('click',()=>{const o=!hdr.classList.contains('menu');if(o&&hdr.classList.contains('open')){hdr.classList.remove('open');sbtn.setAttribute('aria-expanded',false)}setMenu(o)});
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hdr.classList.contains('menu')){setMenu(false);mbtn.focus()}});
-window.addEventListener('hashchange',()=>setMenu(false));
+window.addEventListener('hashchange',()=>setMenu(false));document.addEventListener('click',e=>{if(hdr.classList.contains('menu')&&!e.target.closest('#nav,#mbtn'))setMenu(false)});
 sbtn.addEventListener('click',()=>{setMenu(false);const o=hdr.classList.toggle('open');sbtn.setAttribute('aria-expanded',o);if(o)q.focus();else{q.value='';route()}});
 q.addEventListener('input',()=>{const v=q.value.trim();if(v.length>=2)results(v);else if(!v)route()});
 function route(){
