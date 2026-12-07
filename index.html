@@ -75,6 +75,7 @@ h3{font:600 clamp(28px,3vw,40px)/1.08 "Inter Tight",sans-serif;letter-spacing:-.
 .sp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"head plate" "facts plate";grid-template-rows:auto 1fr;gap:0 64px;align-items:start}
 .sp-head{grid-area:head}
 .sp-facts{grid-area:facts}
+.rmap{margin:32px 0 0}.rmap img{display:block;width:100%;height:auto;border-radius:16px;background:#cfe0ea}.rmap figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:14px;color:var(--mute)}.rmap .rdot{width:12px;height:12px;border-radius:50%;background:rgba(214,72,40,.6);box-shadow:inset 0 0 0 1.5px #962814;flex:none}.rmap .rsrc{margin-left:auto;font-size:13px}
 .sp .plate{grid-area:plate}
 .sp h2{font:700 clamp(36px,4.2vw,56px)/1.04 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:break-word}
 .sp .sci{margin-top:12px;font-size:clamp(20px,1.8vw,22px);color:var(--mute)}
@@ -292,7 +293,7 @@ function species(o){
  app.innerHTML=`<article class="sp">
  <div class="sp-head">${KOF[o.s]?crumbs([g.id,g.n],[s.id,s.n],[KOF[o.s].id,ksh(KOF[o.s])],[o.s,o.n]):crumbs([g.id,g.n],[s.id,s.n],[o.s,o.n])}<h2>${esc(o.n)}</h2><p class="sci">${esc(o.sci)}</p></div>
  <figure class="plate" style="margin:0">${sx?`<div class="sexbar" role="group" aria-label="${t("Maschio o femmina","Самець чи самка")}"><button data-sx="m">${MF('m')}</button><button data-sx="f">${MF('f')}</button></div>`:`<p class="nosx">${t("Per questa specie non ci sono foto separate di maschio e femmina.","Для цього виду немає окремих фото самця і самки.")}</p>`}<div class="im" id="pim"><img class="bg" id="pbg" src="${img(o.s)}" alt="" aria-hidden="true"><img id="pimg" src="${img(o.s)}" alt="${esc(o.n)}"><div class="noph" id="pnoph" hidden><span></span></div></div><figcaption><span id="pcap"><i>${esc(o.sci)}</i></span><span id="pcred">${cred([o.pid,o.lic,o.by])}</span></figcaption></figure>
- <dl class="kv sp-facts">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+ <div class="sp-facts"><dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl><figure class="rmap"><img src="img/map-${o.s}.webp" alt="${t('Cartina: dove vive','Карта: де живе')} ${esc(o.n)}" loading="lazy" onerror="this.parentNode.remove()"><figcaption><span class="rdot" aria-hidden="true"></span><span>${t('Dove è stata osservata','Де її спостерігали')}</span><span class="rsrc">${t('Dati','Дані')}: GBIF · ${t('Mappa','Карта')}: Natural Earth</span></figcaption></figure></div>
  </article>
  <section class="fact"><h3>${t("Lo sapevi?","Чи знаєш ти?")}</h3><p>${esc(o.fact)}</p></section>
  ${window.CICLO?CICLO.html(o.s,s.id,LG):''}
