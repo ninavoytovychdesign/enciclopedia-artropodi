@@ -131,7 +131,7 @@ footer .wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:36
 .an-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:0 0 32px}
 .an-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .an-plate{margin:0;background:var(--plate);border-radius:28px;padding:28px 32px 0}
-.an-plate svg{width:100%;height:auto;display:block;max-height:620px}.an-svgw{display:flex;justify-content:center;min-height:200px}.an-svgw svg{max-width:100%}.an-plate{display:flex;flex-direction:column}.an-plate .an-sxb{align-self:flex-start}.an-sxb{display:inline-flex;flex:none;margin:0 0 20px;background:var(--bg);border-radius:999px;padding:4px;gap:4px}.an-sxb button{padding:0 20px;font:500 16px Inter,sans-serif;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap}.an-sxb button.on{background:var(--forest);color:#fff}.an-sxb button:hover:not(.on){background:var(--line)}
+.an-plate svg{width:100%;height:auto;display:block;max-height:620px}.an-svgw{display:flex;justify-content:center;min-height:200px}.an-svgw svg{max-width:100%}.an-card .an-sxb{display:flex;margin:0 0 -4px}.an-card .an-sxb button{flex:1}.an-sxb{display:inline-flex;flex:none;background:var(--bg);border-radius:999px;padding:4px;gap:4px}.an-sxb button{padding:0 20px;font:500 16px Inter,sans-serif;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap}.an-sxb button.on{background:var(--forest);color:#fff}.an-sxb button:hover:not(.on){background:var(--line)}
 .an-plate figcaption{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:20px;padding:18px 0 22px;font-size:14px;color:var(--mute)}
 .an-svgw svg [data-p]{transition:opacity .25s,filter .25s}
 .an-svgw svg.act .an-ins [data-p]:not(.on){opacity:.34;filter:grayscale(1) brightness(1.25)}
@@ -281,8 +281,8 @@ const ANO={"lepidotteri":{"t":"una farfalla","lat":"Lepidoptera","svg":"<svg vie
 const MF=k=>k==='m'?t('♂ Maschio','♂ Самець'):t('♀ Femmina','♀ Самка');
 function anat(o,s){const A=(window.ANS||{})[o.s]||ANO[s.id];if(!A&&!window.ANS)return `<section class="anat" id="anatSec"></section>`;if(!A)return '';
 return `<section class="anat" id="anatSec"><div class="an-head"><div><h3>${t("Com’è fatto il suo corpo","Як влаштоване його тіло")}</h3><p class="an-lead">${t("Tocca un numero sul disegno per scoprire a cosa serve ogni parte.","Торкнися номера на малюнку, щоб дізнатися, для чого потрібна кожна частина.")}</p>
-</div></div><div class="an-grid"><figure class="an-plate"><div class="an-sxb" role="group" aria-label="${t("Maschio o femmina","Самець чи самка")}"></div><div class="an-svgw"></div><figcaption><span id="anCap"></span><span id="anCap2"></span></figcaption></figure>
-<div class="an-card"><div aria-live="polite"><h4><span class="an-n" id="anN"></span><span id="anT"></span></h4><p class="an-lat" id="anL"></p><p class="an-d" id="anD"></p></div><div class="an-chips" id="anC"></div></div></div></section>`}
+</div></div><div class="an-grid"><figure class="an-plate"><div class="an-svgw"></div><figcaption><span id="anCap"></span><span id="anCap2"></span></figcaption></figure>
+<div class="an-card"><div class="an-sxb" role="group" aria-label="${t("Maschio o femmina","Самець чи самка")}"></div><div aria-live="polite"><h4><span class="an-n" id="anN"></span><span id="anT"></span></h4><p class="an-lat" id="anL"></p><p class="an-d" id="anD"></p></div><div class="an-chips" id="anC"></div></div></div></section>`}
 function anatInit(o,s){
  if(!window.ANS){window.addEventListener('ansload',()=>{const el=document.getElementById('anatSec');if(el&&location.hash==='#'+o.s){el.outerHTML=anat(o,s);anatInit(o,s)}},{once:true});return}
  const SP=window.ANS[o.s],A=SP||ANO[s.id];const wrap=document.querySelector('.an-svgw');if(!A||!wrap)return;const pad=x=>String(x).padStart(2,'0');
