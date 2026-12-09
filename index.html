@@ -225,6 +225,87 @@ footer .wrap{display:grid;gap:12px;padding-top:28px;padding-bottom:40px}
 .fact h3::before{content:"";width:12px;height:12px;border-radius:50%;background:#1f3a2e;flex:none}
 .fact p{color:#1b201d}
 </style>
+<style id="anat-int">
+.an-vw{display:flex;align-self:center;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin:0 0 12px;flex:none}
+.an-vw button{padding:0 22px;font:500 16px Inter,sans-serif;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;cursor:pointer}
+.an-vw button.on{background:var(--forest);color:#fff}
+.an-vw button:hover:not(.on){background:var(--line)}
+.an-svgw svg.inner .an-ins:not(.an-org){opacity:.22;filter:grayscale(.7)}
+.an-svgw svg.inner.act .an-org [data-p]:not(.on){opacity:.4;filter:grayscale(.5)}
+</style>
+<script>
+/* INTERNAL ANATOMY (beetles): drawn at runtime from the bounding boxes of head (4), pronotum (5) and elytra (7) */
+window.INT=(()=>{
+const TX={
+101:['Cervello','cerebrum','Sta nel capo, sopra l’esofago. Riceve i messaggi da occhi e antenne e decide i movimenti.','Головний мозок','cerebrum','Лежить у голові, над стравоходом. Отримує сигнали від очей і вусиків і керує рухами.'],
+102:['Catena nervosa','chorda nervosa ventralis','Un cordone lungo la pancia con tanti nodi, i gangli. Ogni nodo comanda le zampe o i muscoli vicini, anche senza aspettare il cervello.','Нервовий ланцюжок','chorda nervosa ventralis','Тяж уздовж черевця з вузликами, гангліями. Кожен вузлик керує сусідніми ногами чи м’язами, навіть не чекаючи на мозок.'],
+103:['Muscoli del volo','musculi alares','Grandi muscoli nel torace, sotto le elitre. Muovono le ali posteriori, quelle sottili che servono a volare.','Літальні м’язи','musculi alares','Великі м’язи в грудях, під надкрилами. Рухають задні крила, тонкі, якими жук літає.'],
+104:['Intestino','intestinum','Un tubo dalla bocca alla coda. Davanti c’è il gozzo che raccoglie il cibo, al centro lo stomaco che lo digerisce, dietro l’intestino che recupera l’acqua.','Кишечник','intestinum','Трубка від рота до кінця черевця. Спереду воло, де збирається їжа, посередині шлунок, що її перетравлює, позаду кишка, що забирає назад воду.'],
+105:['Tubuli malpighiani','tubuli Malpighii','Tubicini sottili, di solito 4 o 6 nei coleotteri. Puliscono il sangue dalle sostanze di scarto, come i nostri reni.','Мальпігієві судини','tubuli Malpighii','Тоненькі трубочки, у жуків зазвичай 4 або 6. Очищують кров від відходів, як наші нирки.'],
+106:['Cuore','vas dorsale','Un tubo lungo la schiena. Spinge il sangue, l’emolinfa, dalla coda verso la testa; poi il sangue scorre libero tra gli organi.','Серце','vas dorsale','Трубка вздовж спини. Жене кров, гемолімфу, від хвоста до голови, а далі вона вільно омиває органи.'],
+107:['Trachee','tracheae','Il coleottero non ha polmoni. L’aria entra da forellini sui fianchi, gli spiracoli, e corre in tubicini fino a ogni parte del corpo.','Трахеї','tracheae','Легенів у жука немає. Повітря заходить крізь дірочки з боків, дихальця, і трубочками доходить до кожної частини тіла.'],
+108:['Testicoli','testes','Nel maschio producono gli spermatozoi.','Сім’яники','testes','У самця виробляють сперматозоїди.'],
+109:['Ovari','ovaria','Nella femmina sono fatti di tubicini dove crescono le uova, una dietro l’altra.','Яєчники','ovaria','У самки складаються з трубочок, у яких одне за одним ростуть яйця.']};
+const ok=ps=>ps.some(p=>p[0]===7&&/^elytra$/i.test((p[2]||'').trim()));
+function box(svg,id){const M=svg.getScreenCTM();if(!M)return null;const I=M.inverse(),pt=svg.createSVGPoint();let b=null;
+ svg.querySelectorAll(`.an-ins [data-p="${id}"]`).forEach(g=>{const r=g.getBoundingClientRect();if(!r.width)return;const c=[[r.left,r.top],[r.right,r.bottom]].map(([x,y])=>{pt.x=x;pt.y=y;const q=pt.matrixTransform(I);return [q.x,q.y]});
+  b=b?{x0:Math.min(b.x0,c[0][0]),y0:Math.min(b.y0,c[0][1]),x1:Math.max(b.x1,c[1][0]),y1:Math.max(b.y1,c[1][1])}:{x0:c[0][0],y0:c[0][1],x1:c[1][0],y1:c[1][1]}});
+ if(b){b.w=b.x1-b.x0;b.h=b.y1-b.y0;b.cx=(b.x0+b.x1)/2}return b}
+function build(svg,sex,uk){
+ const H=box(svg,4),P=box(svg,5),E=box(svg,7);if(!H||!P||!E)return null;
+ const cx=E.cx,f=n=>n.toFixed(1),S=Math.min(E.w,E.h*.7);const sw=S/110;
+ const ab0=E.y0+E.h*.24,ab1=E.y1-E.h*.05,abh=ab1-ab0,ew=E.w*.42; // half width usable
+ const ay=t=>ab0+abh*t, mouth=H.y0+H.h*.12;
+ let o='';
+ // 107 tracheae
+ let tr='';const nS=6;const xl=cx-ew*.9,xr=cx+ew*.9;
+ tr+=`<path d="M${f(cx-ew*.62)} ${f(E.y0+E.h*.06)} L${f(cx-ew*.7)} ${f(ay(.92))} M${f(cx+ew*.62)} ${f(E.y0+E.h*.06)} L${f(cx+ew*.7)} ${f(ay(.92))}" fill="none" stroke="#7fb8e0" stroke-width="${f(sw*2.2)}" stroke-linecap="round"/>`;
+ for(let i=0;i<nS;i++){const y=ay(.06+i*.16);[[xl,-1],[xr,1]].forEach(([x,s])=>{const xi=cx+s*ew*.68;
+  tr+=`<path d="M${f(x)} ${f(y)} L${f(xi)} ${f(y)} M${f(xi)} ${f(y)} q${f(-s*ew*.18)} ${f(-abh*.03)} ${f(-s*ew*.32)} ${f(-abh*.06)} M${f(xi)} ${f(y)} q${f(-s*ew*.18)} ${f(abh*.03)} ${f(-s*ew*.3)} ${f(abh*.07)}" fill="none" stroke="#7fb8e0" stroke-width="${f(sw*1.3)}" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(sw*2.6)}" fill="#fff" stroke="#3f7fae" stroke-width="${f(sw*1.2)}"/>`})}
+ o+=`<g data-p="107">${tr}</g>`;
+ // 108/109 gonads
+ let gn='';const gy=ay(.6),gx=ew*.36;
+ if(sex==='f'){[-1,1].forEach(s=>{for(let j=0;j<4;j++){const x0=cx+s*gx*(.7+j*.18),y0=gy-abh*.2,y1=gy+abh*.12;gn+=`<path d="M${f(x0)} ${f(y0)} Q${f(x0+s*sw*4)} ${f((y0+y1)/2)} ${f(cx+s*gx*.5)} ${f(y1)}" fill="none" stroke="#e9a98c" stroke-width="${f(sw*2.4)}" stroke-linecap="round"/>`;for(let e=0;e<3;e++){const tt=.25+e*.25;gn+=`<ellipse cx="${f(x0+(cx+s*gx*.5-x0)*tt*tt+s*sw*2*tt)}" cy="${f(y0+(y1-y0)*tt)}" rx="${f(sw*(2.6+e*1))}" ry="${f(sw*(3.2+e*1.3))}" fill="#fbe3c9" stroke="#d98466" stroke-width="${f(sw*.8)}"/>`}}});
+  gn+=`<path d="M${f(cx-gx*.5)} ${f(gy+abh*.12)} Q${f(cx)} ${f(gy+abh*.22)} ${f(cx+gx*.5)} ${f(gy+abh*.12)} M${f(cx)} ${f(gy+abh*.19)} L${f(cx)} ${f(ay(.98))}" fill="none" stroke="#d98466" stroke-width="${f(sw*2.2)}"/>`}
+ else{[-1,1].forEach(s=>{[[.95,-.08],[1.25,.04],[.9,.13]].forEach(([k,dy])=>{gn+=`<circle cx="${f(cx+s*gx*k)}" cy="${f(gy+abh*dy)}" r="${f(sw*5.5)}" fill="#f6efe2" stroke="#b9a27c" stroke-width="${f(sw*1)}"/>`});gn+=`<path d="M${f(cx+s*gx*.95)} ${f(gy+abh*.17)} Q${f(cx+s*gx*.4)} ${f(gy+abh*.26)} ${f(cx)} ${f(gy+abh*.28)}" fill="none" stroke="#b9a27c" stroke-width="${f(sw*1.6)}"/>`});gn+=`<path d="M${f(cx)} ${f(gy+abh*.28)} L${f(cx)} ${f(ay(.98))}" stroke="#b9a27c" stroke-width="${f(sw*1.8)}"/>`}
+ const gid=sex==='f'?109:108;o+=`<g data-p="${gid}">${gn}</g>`;
+ // 103 flight muscles
+ let mu='';const m0=E.y0+E.h*.02,m1=E.y0+E.h*.2;[-1,1].forEach(s=>{const xa=cx+s*ew*.12,xb=cx+s*ew*.55;mu+=`<path d="M${f(xa)} ${f(m0)} L${f(xb)} ${f(m0+E.h*.02)} L${f(xb)} ${f(m1)} L${f(xa)} ${f(m1)} Z" fill="#d98a86" stroke="#a24f4c" stroke-width="${f(sw*1)}"/>`;for(let i=1;i<6;i++){const x=xa+(xb-xa)*i/6;mu+=`<line x1="${f(x)}" y1="${f(m0+E.h*.012*i/6+sw)}" x2="${f(x)}" y2="${f(m1-sw)}" stroke="#a24f4c" stroke-width="${f(sw*.7)}" opacity=".7"/>`}});
+ o+=`<g data-p="103">${mu}</g>`;
+ // 102 nerve cord
+ let nv=`<path d="M${f(cx)} ${f(H.y0+H.h*.6)} L${f(cx)} ${f(ay(.62))}" stroke="#e6c94a" stroke-width="${f(sw*1.6)}"/>`;
+ const gang=[H.y0+H.h*.72,P.y0+P.h*.5,E.y0+E.h*.06,E.y0+E.h*.15,ay(.18),ay(.4),ay(.62)];gang.forEach((y,i)=>{nv+=`<ellipse cx="${f(cx)}" cy="${f(y)}" rx="${f(sw*(i<4?4.2:3.2))}" ry="${f(sw*(i<4?3.4:2.6))}" fill="#f7e27a" stroke="#a88a1c" stroke-width="${f(sw*.9)}"/>`});
+ o+=`<g data-p="102">${nv}</g>`;
+ // 104 gut: esophagus -> crop -> midgut loop -> hindgut
+ const cY=P.y1-P.h*.05,mg0=E.y0+E.h*.2;
+ const gut=`M${f(cx)} ${f(mouth)} L${f(cx)} ${f(cY-P.h*.3)}`;
+ const mid=`M${f(cx)} ${f(mg0)} C${f(cx+ew*.5)} ${f(ay(.05))} ${f(cx+ew*.5)} ${f(ay(.3))} ${f(cx)} ${f(ay(.32))} S${f(cx-ew*.5)} ${f(ay(.55))} ${f(cx-ew*.05)} ${f(ay(.6))}`;
+ const hind=`M${f(cx-ew*.05)} ${f(ay(.6))} C${f(cx+ew*.28)} ${f(ay(.66))} ${f(cx+ew*.2)} ${f(ay(.86))} ${f(cx)} ${f(ay(1)+E.h*.03)}`;
+ let gt=`<path d="${gut}" fill="none" stroke="#c97b35" stroke-width="${f(sw*3)}" stroke-linecap="round"/>`+
+  `<ellipse cx="${f(cx)}" cy="${f((cY+mg0)/2)}" rx="${f(ew*.17)}" ry="${f((mg0-cY)/2+P.h*.32)}" fill="#e7a35c" stroke="#9b5a22" stroke-width="${f(sw)}"/>`+
+  `<path d="${mid}" fill="none" stroke="#9b5a22" stroke-width="${f(sw*9.5)}" stroke-linecap="round"/><path d="${mid}" fill="none" stroke="#e39a52" stroke-width="${f(sw*7.5)}" stroke-linecap="round"/>`+
+  `<path d="${hind}" fill="none" stroke="#9b5a22" stroke-width="${f(sw*5.5)}" stroke-linecap="round"/><path d="${hind}" fill="none" stroke="#c9813f" stroke-width="${f(sw*3.8)}" stroke-linecap="round"/>`;
+ o+=`<g data-p="104">${gt}</g>`;
+ // 105 malpighian tubules at the midgut/hindgut junction
+ let mp='';const jx=cx-ew*.05,jy=ay(.6);[[-.55,-.15],[-.6,.2],[.5,-.05],[.45,.28],[-.3,.35],[.15,.38]].forEach(([dx,dy],i)=>{const ex=jx+dx*ew,ey=jy+dy*abh;mp+=`<path d="M${f(jx)} ${f(jy)} C${f(jx+dx*ew*.3)} ${f(jy-abh*.12)} ${f(ex-dx*ew*.2)} ${f(ey+abh*.1)} ${f(ex)} ${f(ey)}" fill="none" stroke="#a6c43a" stroke-width="${f(sw*1.3)}" stroke-linecap="round"/>`});
+ o+=`<g data-p="105">${mp}</g>`;
+ // 106 dorsal vessel (top-most)
+ let ht=`<path d="M${f(cx)} ${f(H.y1-H.h*.25)} L${f(cx)} ${f(ay(.82))}" stroke="#c23a32" stroke-width="${f(sw*2)}" stroke-linecap="round"/>`;
+ for(let i=0;i<7;i++){const y=ay(.04+i*.12);ht+=`<path d="M${f(cx)} ${f(y-sw*5)} q${f(sw*3.6)} ${f(sw*5)} 0 ${f(sw*9)} q${f(-sw*3.6)} ${f(-sw*4)} 0 ${f(-sw*9)}Z" fill="#e2564c" stroke="#8f201a" stroke-width="${f(sw*.6)}"/>`}
+ o+=`<g data-p="106">${ht}</g>`;
+ // 101 brain (in head, above everything)
+ o+=`<g data-p="101"><ellipse cx="${f(cx-H.w*.13)}" cy="${f(H.y0+H.h*.48)}" rx="${f(H.w*.14)}" ry="${f(H.h*.17)}" fill="#f4d9e8" stroke="#a5527e" stroke-width="${f(sw)}"/><ellipse cx="${f(cx+H.w*.13)}" cy="${f(H.y0+H.h*.48)}" rx="${f(H.w*.14)}" ry="${f(H.h*.17)}" fill="#f4d9e8" stroke="#a5527e" stroke-width="${f(sw)}"/></g>`;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','an-ins an-org');g.innerHTML=o;
+ svg.insertBefore(g,svg.querySelector('.an-hs'));svg.classList.add('inner');
+ const pos={101:[cx-H.w*.13,H.y0+H.h*.48],102:[cx,P.y0+P.h*.5],103:[cx+ew*.4,(m0+m1)/2],104:[cx+ew*.33,ay(.2)],105:[jx-ew*.55,jy-abh*.12],106:[cx,ay(.76)],107:[xl,ay(.38)],108:[cx+gx*1.25,gy+abh*.04],109:[cx+gx*1.25,gy-abh*.12]};
+ // keep dots apart from each other: nudge lateral
+ pos[106]=[cx+ew*.08,ay(.8)];pos[101]=[H.x1+S*.06,H.y0+H.h*.4];pos[102]=[P.x1+S*.04,P.y0+P.h*.55];pos[107]=[E.x1+S*.05,ay(.3)];
+ const xs=Object.values(pos).map(v=>v[0]),x0=Math.min(E.x0,P.x0,...xs)-S*.1,x1=Math.max(E.x1,P.x1,...xs)+S*.1,y0=H.y0-S*.08,y1=E.y1+S*.06;
+ api.vb={x:x0,y:y0,width:x1-x0,height:y1-y0};
+ const ids=[101,102,103,104,105,106,107,gid];
+ return ids.map(id=>{const T=TX[id];return [id,uk?T[3]:T[0],T[1],uk?T[5]:T[2],pos[id].map(v=>+v.toFixed(1))]})}
+const api={ok,build,vb:null};return api})();
+</script>
 </head>
 <body>
 <header><div class="wrap">
@@ -332,12 +413,12 @@ const ANO={"lepidotteri":{"t":"una farfalla","lat":"Lepidoptera","svg":"<svg vie
 const MF=k=>k==='m'?t('♂ Maschio','♂ Самець'):t('♀ Femmina','♀ Самка');
 function anat(o,s){const A=(window.ANS||{})[o.s]||ANO[s.id];if(!A&&!window.ANS)return `<section class="anat" id="anatSec"></section>`;if(!A)return '';
 return `<section class="anat" id="anatSec"><div class="an-head"><div><h3>${t("Anatomia","Будова тіла")}: ${esc(o.n)}</h3><p class="an-lead">${t("Scegli un numero sullo schema o un nome nell’elenco.","Обери номер на схемі або назву в списку.")}</p></div></div>
-<div class="an-grid"><figure class="an-plate"><div class="an-svgw"></div></figure>
+<div class="an-grid"><figure class="an-plate">${(window.INT&&INT.ok((A.m||A.f||A).ps||[]))?`<div class="an-vw" role="group" aria-label="${t("Vista","Вигляд")}"><button data-vw="out" class="on" aria-pressed="true">${t("Fuori","Зовні")}</button><button data-vw="in" aria-pressed="false">${t("Dentro","Всередині")}</button></div>`:""}<div class="an-svgw"></div></figure>
 <div class="an-side"><div class="an-sxb" role="group" aria-label="${t("Maschio o femmina","Самець чи самка")}"></div><h4 class="an-lh">${t("Parti del corpo","Частини тіла")}</h4><div class="an-chips" id="anC"></div><div class="an-desc" aria-live="polite"><h4 id="anT"></h4><p class="an-lat" id="anL"></p><p class="an-d" id="anD"></p></div></div></div></section>`}
 function anatInit(o,s){
  if(!window.ANS){window.addEventListener('ansload',()=>{const el=document.getElementById('anatSec');if(el&&location.hash==='#'+o.s){el.outerHTML=anat(o,s);anatInit(o,s)}},{once:true});return}
  const SP=window.ANS[o.s],A=SP||ANO[s.id];const wrap=document.querySelector('.an-svgw');if(!A||!wrap)return;const pad=x=>String(x).padStart(2,'0');
- const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur,pin=-1;
+ const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur,pin=-1,VW='out';document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VW=b.dataset.vw;document.querySelectorAll('[data-vw]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});draw()});
  const sxb=document.querySelector('.an-sxb');
  if(sexes.length>1)sxb.innerHTML=`<button data-ak="m">${MF('m')}</button><button data-ak="f">${MF('f')}</button>`;else if(sexes.length===1)sxb.innerHTML=`<button data-ak="${k}" class="on">${MF(k)}</button>`;else sxb.remove();
  const fill=i=>{const p=cur.ps[i];document.getElementById('anT').textContent=p[1];document.getElementById('anL').textContent=p[2];document.getElementById('anD').textContent=p[3]};
@@ -363,9 +444,9 @@ function anatInit(o,s){
   const w1=t1.getComputedTextLength(),w2=t2.getComputedTextLength(),W=w1+w2+fs*2.2,H=fs*2.3,vb=svg.viewBox.baseVal;let tx=x+r*1.9,ty=y;if(tx+W>vb.x+vb.width)tx=x-r*1.9-W;if(tx<vb.x){tx=Math.min(Math.max(x-W/2,vb.x+2),vb.x+vb.width-W-2);ty=y-r*1.9-H/2;if(ty-H/2<vb.y)ty=y+r*1.9+H/2}
   tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',ty-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
   t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',ty);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',ty)};
- const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};const P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
+ const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};let P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');if(VW==='in'&&window.INT){const Q=INT.build(svg,k,uk());if(Q){P=Q;cur={svg:cur.svg,ps:Q}}}svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
   hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
-  svg.removeAttribute('viewBox');const b=svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
+  svg.removeAttribute('viewBox');const b=(VW==='in'&&window.INT&&INT.vb&&svg.classList.contains('inner'))?INT.vb:svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
   const vw=Math.max(b.width,b.height*.62)+2*m,sc=(svg.getBoundingClientRect().width||1)/(b.width+2*m),r=Math.max(9,13*vw/400,11/sc);
   hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');lead(svg,hs,P,r);
   document.getElementById('anC').innerHTML=P.map((p,i)=>`<button data-an="${i}"><span class="n">${i+1}</span><span>${p[1]}</span></button>`).join('');
