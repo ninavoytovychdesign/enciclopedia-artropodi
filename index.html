@@ -226,11 +226,12 @@ footer .wrap{display:grid;gap:12px;padding-top:28px;padding-bottom:40px}
 .fact p{color:#1b201d}
 </style>
 <style id="anat-int">
-.an-vw{display:flex;align-self:center;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin:0 0 12px;flex:none}
-.an-vw button{padding:0 22px;font:500 16px Inter,sans-serif;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;cursor:pointer}
+.an-vw{display:flex;align-self:stretch;background:#fff;border:1px solid #e3e4e1;border-radius:999px;padding:5px;gap:4px;margin:8px 12px 20px;flex:none}
+.an-vw button{flex:1;padding:0 20px;font:600 17px Inter,sans-serif;border:0;background:none;color:#1b201d;border-radius:999px;height:48px;min-height:48px;cursor:pointer;white-space:nowrap}
 .an-vw button.on{background:var(--forest);color:#fff}
 .an-vw button:hover:not(.on){background:var(--line)}
-.an-svgw svg.inner .an-ins:not(.an-org){opacity:.22;filter:grayscale(.7)}
+@media (max-width:760px){.an-vw{margin:4px 4px 12px}}
+.an-svgw svg.inner .an-ins:not(.an-org){opacity:.3;filter:grayscale(.6)}
 .an-svgw svg.inner.act .an-org [data-p]:not(.on){opacity:.4;filter:grayscale(.5)}
 </style>
 <script>
@@ -254,7 +255,7 @@ function box(svg,id){const M=svg.getScreenCTM();if(!M)return null;const I=M.inve
 function build(svg,sex,uk){
  const H=box(svg,4),P=box(svg,5),E=box(svg,7);if(!H||!P||!E)return null;
  const cx=E.cx,f=n=>n.toFixed(1),S=Math.min(E.w,E.h*.7);const sw=S/110;
- const ab0=E.y0+E.h*.24,ab1=E.y1-E.h*.05,abh=ab1-ab0,ew=E.w*.42; // half width usable
+ const ab0=E.y0+E.h*.24,ab1=E.y1-E.h*.1,abh=ab1-ab0,ew=E.w*.42; // half width usable
  const ay=t=>ab0+abh*t, mouth=H.y0+H.h*.12;
  let o='';
  // 107 tracheae
@@ -280,7 +281,7 @@ function build(svg,sex,uk){
  const cY=P.y1-P.h*.05,mg0=E.y0+E.h*.2;
  const gut=`M${f(cx)} ${f(mouth)} L${f(cx)} ${f(cY-P.h*.3)}`;
  const mid=`M${f(cx)} ${f(mg0)} C${f(cx+ew*.5)} ${f(ay(.05))} ${f(cx+ew*.5)} ${f(ay(.3))} ${f(cx)} ${f(ay(.32))} S${f(cx-ew*.5)} ${f(ay(.55))} ${f(cx-ew*.05)} ${f(ay(.6))}`;
- const hind=`M${f(cx-ew*.05)} ${f(ay(.6))} C${f(cx+ew*.28)} ${f(ay(.66))} ${f(cx+ew*.2)} ${f(ay(.86))} ${f(cx)} ${f(ay(1)+E.h*.03)}`;
+ const hind=`M${f(cx-ew*.05)} ${f(ay(.6))} C${f(cx+ew*.28)} ${f(ay(.66))} ${f(cx+ew*.2)} ${f(ay(.86))} ${f(cx)} ${f(E.y1-E.h*.04)}`;
  let gt=`<path d="${gut}" fill="none" stroke="#c97b35" stroke-width="${f(sw*3)}" stroke-linecap="round"/>`+
   `<ellipse cx="${f(cx)}" cy="${f((cY+mg0)/2)}" rx="${f(ew*.17)}" ry="${f((mg0-cY)/2+P.h*.32)}" fill="#e7a35c" stroke="#9b5a22" stroke-width="${f(sw)}"/>`+
   `<path d="${mid}" fill="none" stroke="#9b5a22" stroke-width="${f(sw*9.5)}" stroke-linecap="round"/><path d="${mid}" fill="none" stroke="#e39a52" stroke-width="${f(sw*7.5)}" stroke-linecap="round"/>`+
@@ -418,7 +419,7 @@ return `<section class="anat" id="anatSec"><div class="an-head"><div><h3>${t("An
 function anatInit(o,s){
  if(!window.ANS){window.addEventListener('ansload',()=>{const el=document.getElementById('anatSec');if(el&&location.hash==='#'+o.s){el.outerHTML=anat(o,s);anatInit(o,s)}},{once:true});return}
  const SP=window.ANS[o.s],A=SP||ANO[s.id];const wrap=document.querySelector('.an-svgw');if(!A||!wrap)return;const pad=x=>String(x).padStart(2,'0');
- const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur,pin=-1,VW='out';document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VW=b.dataset.vw;document.querySelectorAll('[data-vw]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});draw()});
+ const sexes=SP?['m','f'].filter(x=>SP[x]):[];let k=sexes[0]||'m',cur,pin=-1,VW='out';document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{if(!wrap.dataset.lock){const hh=wrap.offsetHeight;wrap.style.flex='none';wrap.style.height=hh+'px';wrap.dataset.lock=1}VW=b.dataset.vw;document.querySelectorAll('[data-vw]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});draw()});
  const sxb=document.querySelector('.an-sxb');
  if(sexes.length>1)sxb.innerHTML=`<button data-ak="m">${MF('m')}</button><button data-ak="f">${MF('f')}</button>`;else if(sexes.length===1)sxb.innerHTML=`<button data-ak="${k}" class="on">${MF(k)}</button>`;else sxb.remove();
  const fill=i=>{const p=cur.ps[i];document.getElementById('anT').textContent=p[1];document.getElementById('anL').textContent=p[2];document.getElementById('anD').textContent=p[3]};
@@ -446,7 +447,7 @@ function anatInit(o,s){
   t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',ty);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',ty)};
  const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};let P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');if(VW==='in'&&window.INT){const Q=INT.build(svg,k,uk());if(Q){P=Q;cur={svg:cur.svg,ps:Q}}}svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
   hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
-  svg.removeAttribute('viewBox');const b=(VW==='in'&&window.INT&&INT.vb&&svg.classList.contains('inner'))?INT.vb:svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
+  svg.removeAttribute('viewBox');const b=svg.classList.contains('inner')?(()=>{const og=svg.querySelector('.an-org');og.style.display='none';hs.style.display='none';const q=svg.getBBox();og.style.display='';hs.style.display='';let x0=q.x,y0=q.y,x1=q.x+q.width,y1=q.y+q.height;((SP?SP[k]:A).ps).forEach(pp=>{const [x,y]=pp[4];x0=Math.min(x0,x-22);y0=Math.min(y0,y-22);x1=Math.max(x1,x+22);y1=Math.max(y1,y+22)});return {x:x0,y:y0,width:x1-x0,height:y1-y0}})():svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
   const vw=Math.max(b.width,b.height*.62)+2*m,sc=(svg.getBoundingClientRect().width||1)/(b.width+2*m),r=Math.max(9,13*vw/400,11/sc);
   hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');lead(svg,hs,P,r);
   document.getElementById('anC').innerHTML=P.map((p,i)=>`<button data-an="${i}"><span class="n">${i+1}</span><span>${p[1]}</span></button>`).join('');
