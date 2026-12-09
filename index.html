@@ -307,6 +307,11 @@ function build(svg,sex,uk){
  return ids.map(id=>{const T=TX[id];return [id,uk?T[3]:T[0],T[1],uk?T[5]:T[2],pos[id].map(v=>+v.toFixed(1))]})}
 const api={ok,build,vb:null};return api})();
 </script>
+<style id="anat-ping">
+.an-hs .ping{fill:none;stroke:#9fd45b;opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:anPing 3s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes anPing{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.an-hs .ping{animation:none;display:none}}
+</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -446,10 +451,10 @@ function anatInit(o,s){
   tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',ty-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
   t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',ty);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',ty)};
  const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};let P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');if(VW==='in'&&window.INT){const Q=INT.build(svg,k,uk());if(Q){P=Q;cur={svg:cur.svg,ps:Q}}}svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
-  hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
+  hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="ping" cx="${p[4][0]}" cy="${p[4][1]}" r="13" style="animation-delay:${(i*.35).toFixed(2)}s"/><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
   svg.removeAttribute('viewBox');const b=svg.classList.contains('inner')?(()=>{const og=svg.querySelector('.an-org');og.style.display='none';hs.style.display='none';const q=svg.getBBox();og.style.display='';hs.style.display='';let x0=q.x,y0=q.y,x1=q.x+q.width,y1=q.y+q.height;((SP?SP[k]:A).ps).forEach(pp=>{const [x,y]=pp[4];x0=Math.min(x0,x-22);y0=Math.min(y0,y-22);x1=Math.max(x1,x+22);y1=Math.max(y1,y+22)});return {x:x0,y:y0,width:x1-x0,height:y1-y0}})():svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
   const vw=Math.max(b.width,b.height*.62)+2*m,sc=(svg.getBoundingClientRect().width||1)/(b.width+2*m),r=Math.max(9,13*vw/400,11/sc);
-  hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');lead(svg,hs,P,r);
+  hs.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',r));hs.querySelectorAll('.ping').forEach(c=>{c.setAttribute('r',r);c.style.strokeWidth=(r*.13)+'px'});hs.querySelectorAll('.halo').forEach(c=>c.setAttribute('r',r*1.7));hs.querySelectorAll('text').forEach(t=>t.style.fontSize=r+'px');lead(svg,hs,P,r);
   document.getElementById('anC').innerHTML=P.map((p,i)=>`<button data-an="${i}"><span class="n">${i+1}</span><span>${p[1]}</span></button>`).join('');
   if(document.getElementById('anCap'))document.getElementById('anCap').innerHTML=SP?`${k==='m'?'♂':'♀'} · <i>${esc(o.sci)}</i>`:t('Schema generale del gruppo','Загальна схема групи');if(document.getElementById('anCap2'))document.getElementById('anCap2').innerHTML=`<i>${esc(o.fam||A.lat||'')}</i>`;
   svg.querySelectorAll('.an-ins [data-p]').forEach(g=>{g.onmouseenter=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)set(i)};g.onclick=()=>{const i=P.findIndex(p=>p[0]===+g.dataset.p);if(i>=0)pick(i)}});
