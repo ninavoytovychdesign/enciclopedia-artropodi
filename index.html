@@ -235,77 +235,240 @@ footer .wrap{display:grid;gap:12px;padding-top:28px;padding-bottom:40px}
 .an-svgw svg.inner.act .an-org [data-p]:not(.on){opacity:.4;filter:grayscale(.5)}
 </style>
 <script>
-/* INTERNAL ANATOMY (beetles): drawn at runtime from the bounding boxes of head (4), pronotum (5) and elytra (7) */
+/* INTERNAL ANATOMY: organs drawn at runtime inside the species' own outline (bboxes of its body parts) */
 window.INT=(()=>{
-const TX={
-101:['Cervello','cerebrum','Sta nel capo, sopra l’esofago. Riceve i messaggi da occhi e antenne e decide i movimenti.','Головний мозок','cerebrum','Лежить у голові, над стравоходом. Отримує сигнали від очей і вусиків і керує рухами.'],
-102:['Catena nervosa','chorda nervosa ventralis','Un cordone lungo la pancia con tanti nodi, i gangli. Ogni nodo comanda le zampe o i muscoli vicini, anche senza aspettare il cervello.','Нервовий ланцюжок','chorda nervosa ventralis','Тяж уздовж черевця з вузликами, гангліями. Кожен вузлик керує сусідніми ногами чи м’язами, навіть не чекаючи на мозок.'],
-103:['Muscoli del volo','musculi alares','Grandi muscoli nel torace, sotto le elitre. Muovono le ali posteriori, quelle sottili che servono a volare.','Літальні м’язи','musculi alares','Великі м’язи в грудях, під надкрилами. Рухають задні крила, тонкі, якими жук літає.'],
-104:['Intestino','intestinum','Un tubo dalla bocca alla coda. Davanti c’è il gozzo che raccoglie il cibo, al centro lo stomaco che lo digerisce, dietro l’intestino che recupera l’acqua.','Кишечник','intestinum','Трубка від рота до кінця черевця. Спереду воло, де збирається їжа, посередині шлунок, що її перетравлює, позаду кишка, що забирає назад воду.'],
-105:['Tubuli malpighiani','tubuli Malpighii','Tubicini sottili, di solito 4 o 6 nei coleotteri. Puliscono il sangue dalle sostanze di scarto, come i nostri reni.','Мальпігієві судини','tubuli Malpighii','Тоненькі трубочки, у жуків зазвичай 4 або 6. Очищують кров від відходів, як наші нирки.'],
-106:['Cuore','vas dorsale','Un tubo lungo la schiena. Spinge il sangue, l’emolinfa, dalla coda verso la testa; poi il sangue scorre libero tra gli organi.','Серце','vas dorsale','Трубка вздовж спини. Жене кров, гемолімфу, від хвоста до голови, а далі вона вільно омиває органи.'],
-107:['Trachee','tracheae','Il coleottero non ha polmoni. L’aria entra da forellini sui fianchi, gli spiracoli, e corre in tubicini fino a ogni parte del corpo.','Трахеї','tracheae','Легенів у жука немає. Повітря заходить крізь дірочки з боків, дихальця, і трубочками доходить до кожної частини тіла.'],
-108:['Testicoli','testes','Nel maschio producono gli spermatozoi.','Сім’яники','testes','У самця виробляють сперматозоїди.'],
-109:['Ovari','ovaria','Nella femmina sono fatti di tubicini dove crescono le uova, una dietro l’altra.','Яєчники','ovaria','У самки складаються з трубочок, у яких одне за одним ростуть яйця.']};
-const ok=ps=>ps.some(p=>p[0]===7&&/^elytra$/i.test((p[2]||'').trim()));
+// [it name, latin, it text, uk name, uk text]
+const T={
+101:['Cervello','cerebrum','Sta nella testa, sopra l’esofago. Riceve i messaggi da occhi e antenne e decide i movimenti.','Головний мозок','Лежить у голові, над стравоходом. Отримує сигнали від очей і вусиків і керує рухами.'],
+102:['Catena nervosa','chorda nervosa ventralis','Un cordone lungo la pancia con tanti nodi, i gangli. Ogni nodo comanda le zampe o i muscoli vicini, anche senza aspettare il cervello.','Нервовий ланцюжок','Тяж уздовж черевця з вузликами, гангліями. Кожен вузлик керує сусідніми ногами чи м’язами, навіть не чекаючи на мозок.'],
+103:['Muscoli del volo','musculi alares','Grandi muscoli nel torace. Muovono le ali su e giù molte volte al secondo.','Літальні м’язи','Великі м’язи в грудях. Рухають крила вгору-вниз багато разів на секунду.'],
+110:['Muscoli delle zampe','musculi pedum','Nel torace ci sono i muscoli che muovono le zampe. Questo animale non vola: tutta la forza va alle zampe.','М’язи ніг','У грудях лежать м’язи, які рухають ноги. Ця тварина не літає: уся сила йде в ноги.'],
+104:['Intestino','intestinum','Un tubo dalla bocca alla coda. Davanti c’è il gozzo che raccoglie il cibo, al centro lo stomaco che lo digerisce, dietro l’intestino che recupera l’acqua.','Кишечник','Трубка від рота до кінця черевця. Спереду воло, де збирається їжа, посередині шлунок, що її перетравлює, позаду кишка, що забирає назад воду.'],
+105:['Tubuli malpighiani','tubuli Malpighii','Tubicini sottili attaccati all’intestino. Puliscono il sangue dalle sostanze di scarto, come i nostri reni.','Мальпігієві судини','Тоненькі трубочки біля кишечника. Очищують кров від відходів, як наші нирки.'],
+106:['Cuore','vas dorsale','Un tubo lungo la schiena. Spinge il sangue, l’emolinfa, verso la testa; poi il sangue scorre libero tra gli organi.','Серце','Трубка вздовж спини. Жене кров, гемолімфу, до голови, а далі вона вільно омиває органи.'],
+107:['Trachee','tracheae','Non ci sono polmoni. L’aria entra da forellini sui fianchi, gli spiracoli, e corre in tubicini fino a ogni parte del corpo.','Трахеї','Легенів немає. Повітря заходить крізь дірочки з боків, дихальця, і трубочками доходить до кожної частини тіла.'],
+108:['Testicoli','testes','Nel maschio producono gli spermatozoi.','Сім’яники','У самця виробляють сперматозоїди.'],
+109:['Ovari','ovaria','Nella femmina sono fatti di tubicini dove crescono le uova, una dietro l’altra.','Яєчники','У самки складаються з трубочок, у яких одне за одним ростуть яйця.'],
+111:['Massa nervosa','ganglion','Tutto il sistema nervoso è raccolto in una palla nel cefalotorace: cervello e gangli sono fusi insieme.','Нервовий вузол','Уся нервова система зібрана в одну грудку в головогруді: мозок і ганглії злиті разом.'],
+112:['Ghiandole del veleno','glandulae venenatae','Due sacchetti nel cefalotorace collegati ai cheliceri. Quando morde, il veleno scende nelle zanne e immobilizza la preda.','Отруйні залози','Два мішечки в головогруді, з’єднані з хеліцерами. Під час укусу отрута йде в ікла й знерухомлює здобич.'],
+113:['Stomaco succhiante','stomachus suctorius','Non può masticare: versa succhi digestivi sulla preda e poi aspira il liquido con questo stomaco a pompa.','Смоктальний шлунок','Жувати не вміє: заливає здобич травними соками, а потім висмоктує рідину цим шлунком-насосом.'],
+114:['Intestino','intestinum','Nell’addome si divide in tante tasche, i diverticoli, che riempiono quasi tutto lo spazio e conservano il cibo a lungo.','Кишечник','У черевці розгалужується на багато кишеньок, дивертикулів. Вони займають майже все місце й довго запасають їжу.'],
+115:['Polmoni a libro','pulmones librati','Sotto l’addome ci sono sacche con tante lamelle sottili, come le pagine di un libro. L’aria passa tra le pagine e l’ossigeno entra nel sangue.','Книжкові легені','Під черевцем є мішечки з тонкими пластинками, наче сторінки книжки. Повітря проходить між ними, і кисень потрапляє в кров.'],
+116:['Ghiandole della seta','glandulae sericeae','Fino a sette tipi di ghiandole fanno sete diverse: per la tela, per il bozzolo delle uova, per il filo di sicurezza.','Павутинні залози','До семи видів залоз роблять різний шовк: для сітки, для кокона з яйцями, для страхувальної нитки.'],
+117:['Ghiandole salivari','glandulae salivales','Producono la saliva che scioglie il cibo e, in chi punge, impedisce al sangue della vittima di coagulare.','Слинні залози','Виробляють слину, що розм’якшує їжу, а в тих, хто ссе кров, не дає їй згортатися.'],
+118:['Ghiandole odorose','glandulae odoriferae','Due ghiandole ai lati del corpo. Se un nemico lo disturba, l’opilione libera un liquido che puzza.','Пахучі залози','Дві залози з боків тіла. Якщо ворог турбує, косарик виділяє смердючу рідину.'],
+119:['Ghiandole anali','glandulae anales','Alla base della coda. Spruzzano un liquido che sa di aceto contro i nemici, per questo lo chiamano scorpione aceto.','Анальні залози','Біля основи хвоста. Бризкають на ворогів рідиною, що пахне оцтом, тому його звуть оцтовим скорпіоном.'],
+120:['Ghiandole difensive','glandulae repugnatoriae','Lungo i fianchi ci sono forellini, gli ozopori. Se viene disturbato, il millepiedi libera un liquido amaro che allontana i predatori.','Захисні залози','Уздовж боків є дірочки, озопори. Коли диплопода турбують, вона виділяє гірку рідину, що відганяє хижаків.'],
+121:['Epatopancreas','hepatopancreas','Una grande ghiandola che digerisce il cibo e conserva le riserve, come fegato e pancreas insieme.','Гепатопанкреас','Велика залоза, що перетравлює їжу й запасає поживу, як печінка й підшлункова разом.'],
+122:['Branchie','branchiae','Sotto il carapace, ai lati del corpo, ci sono le branchie. Il granchio di terra le tiene umide per respirare anche fuori dall’acqua.','Зябра','Під панциром з боків тіла лежать зябра. Сухопутний краб тримає їх вологими, щоб дихати й поза водою.'],
+123:['Polmoni dei pleopodi','pseudotracheae','Sotto la coda, sulle zampette piatte, ci sono macchie bianche piene di tubicini d’aria: così il porcellino respira sulla terra.','Плеоподальні легені','Під хвостиком, на пласких ніжках, є білі плямки з трубочками для повітря: так мокриця дихає на суходолі.'],
+124:['Marsupio','marsupium','Una tasca sotto il corpo della femmina, piena di liquido. Le uova e i piccoli restano lì finché possono uscire.','Марсупій','Кишенька під тілом самки, наповнена рідиною. Яйця й малята сидять там, доки не зможуть вийти.'],
+125:['Stomaco masticatore','molendinum gastricum','Dentro lo stomaco ci sono piccoli denti duri che macinano il cibo, come un mulino.','Жувальний шлунок','Усередині шлунка є тверді зубці, які перемелюють їжу, як млин.'],
+126:['Ghiandole digestive','glandulae digestivae','Riempiono gran parte del corpo: digeriscono la preda e conservano le riserve per settimane.','Травні залози','Займають більшу частину тіла: перетравлюють здобич і запасають поживу на тижні.'],
+127:['Ghiandola del veleno','glandula venenata','Nel pungiglione in fondo alla coda ci sono due ghiandole del veleno. Il pungiglione inietta il veleno con un colpo di coda.','Отруйна залоза','У жалі на кінці хвоста є дві отруйні залози. Жало впорскує отруту ударом хвоста.'],
+128:['Pungiglione e veleno','aculeus','Solo le femmine lo hanno: è un ovopositore trasformato, collegato alla ghiandola del veleno.','Жало й отрута','Є тільки в самок: це видозмінений яйцеклад, з’єднаний з отруйною залозою.'],
+129:['Ghiandola dell’acido','glandula venenata','Non ha pungiglione: se è disturbata spruzza acido formico dalla punta dell’addome.','Кислотна залоза','Жала немає: коли її турбують, вона бризкає мурашиною кислотою з кінчика черевця.'],
+130:['Organo luminoso','organum lucidum','Negli ultimi anelli dell’addome. Una reazione chimica produce luce fredda, senza calore, per farsi trovare dal compagno.','Світловий орган','В останніх кільцях черевця. Хімічна реакція дає холодне світло без тепла, щоб пара могла знайти одне одного.'],
+131:['Gonade','gonas','In questo animale c’è una sola gonade lunga sopra l’intestino: nel maschio fa gli spermatozoi, nella femmina le uova.','Статева залоза','У цієї тварини одна довга статева залоза над кишечником: у самця робить сперматозоїди, у самки яйця.'],
+132:['Polmone','pulmo branchiostegalis','Le branchie sono quasi scomparse: respira con una camera umida sotto il carapace che fa da polmone. In acqua profonda annega.','Легеня','Зябра майже зникли: він дихає вологою камерою під панциром, що працює як легеня. У глибокій воді тоне.']};
+// text variants by plan or species
+const V={
+beetle:{103:['Muscoli del volo','Grandi muscoli nel torace, sotto le elitre. Muovono le ali posteriori, quelle sottili che servono a volare.','Великі м’язи в грудях, під надкрилами. Рухають задні крила, тонкі, якими жук літає.'],105:['Tubuli malpighiani','Tubicini sottili, di solito 4 o 6 nei coleotteri. Puliscono il sangue dalle sostanze di scarto, come i nostri reni.','Тоненькі трубочки, у жуків зазвичай 4 або 6. Очищують кров від відходів, як наші нирки.']},
+scorpion:{101:['Cervello','Sta nel cefalotorace. Da lì una catena di gangli corre lungo il corpo fino alla coda.','Лежить у головогруді. Звідти ланцюжок гангліїв біжить уздовж тіла аж до хвоста.'],115:['Polmoni a libro','Lo scorpione ne ha quattro paia, sotto la pancia. Si vedono da fuori come quattro paia di fessure.','У скорпіона їх чотири пари під черевцем. Ззовні їх видно як чотири пари щілинок.'],104:['Intestino','Un tubo dritto che corre fino in fondo alla coda: l’apertura per gli scarti è proprio prima del pungiglione.','Пряма трубка, що тягнеться аж до кінця хвоста: отвір для відходів якраз перед жалом.']},
+ambly:{115:['Polmoni a libro','Ne ha due paia sotto l’addome: lamelle sottili come pagine, dove l’aria cede l’ossigeno al sangue.','Має дві пари під черевцем: тонкі пластинки, наче сторінки, де повітря віддає кисень крові.']},
+tick:{104:['Intestino','Ha tante tasche che si allargano: dopo un pasto di sangue la zecca diventa molte volte più grande.','Має багато кишеньок, що розтягуються: після кровʼяного обіду кліщ стає в багато разів більшим.'],107:['Trachee','L’aria entra da due piastre con un forellino, dietro il quarto paio di zampe, e corre in tubicini nel corpo.','Повітря заходить крізь дві пластинки з отвором за четвертою парою ніг і трубочками розходиться тілом.']},
+mite:{104:['Intestino','Ha alcune tasche laterali che riempiono gran parte del corpo e conservano il cibo.','Має кілька бічних кишеньок, що займають більшу частину тіла й запасають їжу.']},
+harvest:{104:['Intestino','Ha molte tasche laterali. L’opilione, a differenza dei ragni, mastica pezzetti di cibo e non solo liquidi.','Має багато бічних кишеньок. Косарик, на відміну від павуків, ковтає шматочки їжі, а не лише рідину.'],107:['Trachee','Respira con trachee: l’aria entra da due forellini vicino alle ultime zampe.','Дихає трахеями: повітря заходить крізь дві дірочки біля задніх ніг.']},
+pseudo:{112:['Ghiandole del veleno','Sono nelle dita delle pinze. Lo pseudoscorpione afferra la preda con le pinze e la paralizza.','Вони в пальцях клешень. Несправжній скорпіон хапає здобич клешнями й паралізує її.'],116:['Ghiandole della seta','Sono nei cheliceri. Con la seta costruisce un piccolo nido per la muta e per l’inverno.','Вони в хеліцерах. Шовком він будує маленьке гніздечко для линьки й зимівлі.'],107:['Trachee','Respira con trachee: due paia di forellini sotto l’addome.','Дихає трахеями: дві пари дірочок під черевцем.']},
+solif:{107:['Trachee','Ha un sistema di trachee molto sviluppato: gli serve per correre velocissimo nel deserto.','Має дуже розвинені трахеї: вони потрібні, щоб блискавично бігати пустелею.']},
+centi:{112:['Ghiandole del veleno','Sono dentro le forcipule, le prime zampe trasformate in pinze. Il veleno esce dalla punta e paralizza la preda.','Вони всередині форципул, перших ніг, що стали щипцями. Отрута виходить із кінчика й паралізує здобич.'],102:['Catena nervosa','Un cordone lungo tutto il corpo con un nodo, un ganglio, in ogni segmento: comanda le zampe di quel segmento.','Тяж уздовж усього тіла з вузликом, гангліям, у кожному сегменті: він керує ногами цього сегмента.'],104:['Intestino','Un tubo quasi dritto dalla bocca alla coda: la preda viene digerita mentre scorre.','Майже пряма трубка від рота до хвоста: здобич перетравлюється, поки рухається нею.'],105:['Tubuli malpighiani','Due tubicini lunghi che puliscono il sangue dagli scarti, come i nostri reni.','Дві довгі трубочки, що очищують кров від відходів, як наші нирки.']},
+milli:{102:['Catena nervosa','Un cordone lungo tutto il corpo: quasi ogni anello ha due paia di gangli, perché ogni anello ha due paia di zampe.','Тяж уздовж усього тіла: майже кожне кільце має дві пари гангліїв, бо в кожного кільця дві пари ніг.'],104:['Intestino','Un tubo dritto dalla bocca alla coda. Mangia foglie morte e legno marcio e restituisce al suolo terra fertile.','Пряма трубка від рота до хвоста. Їсть опале листя й гниле дерево й повертає ґрунту родючу землю.'],107:['Trachee','Ogni anello ha due paia di forellini per l’aria, vicino alle zampe.','Кожне кільце має дві пари дихалець біля ніг.'],108:['Testicoli','Le aperture per l’accoppiamento sono vicino alla testa, dietro il secondo paio di zampe.','Статеві отвори лежать біля голови, за другою парою ніг.'],109:['Ovari','Le uova escono vicino alla testa, dietro il secondo paio di zampe, non in fondo al corpo.','Яйця виходять біля голови, за другою парою ніг, а не на кінці тіла.']},
+iso:{104:['Intestino','Un tubo dritto. Il porcellino mangia foglie morte e spesso anche i propri escrementi, per recuperare il rame che gli serve.','Пряма трубка. Мокриця їсть опале листя й часто власні рештки, щоб повернути потрібну їй мідь.'],121:['Ghiandole digestive','Due paia di tubi lunghi ai lati dell’intestino: digeriscono il cibo e conservano le riserve.','Дві пари довгих трубок обабіч кишечника: перетравлюють їжу й запасають поживу.'],106:['Cuore','È nella parte posteriore del corpo, sopra l’intestino, e spinge il sangue verso la testa e le zampe.','Лежить у задній частині тіла над кишечником і жене кров до голови й ніг.'],102:['Catena nervosa','Un cordone lungo la pancia con un nodo per ogni paio di zampe.','Тяж уздовж черевця з вузликом для кожної пари ніг.']},
+crab:{101:['Cervello','Piccolo, tra gli occhi. Da lì partono i nervi per occhi e antenne.','Маленький, між очима. Звідти йдуть нерви до очей і вусиків.'],111:['Massa nervosa','Nel granchio tutti i gangli del corpo sono fusi in un’unica massa al centro, sotto lo stomaco.','У краба всі ганглії тіла злиті в одну грудку посередині, під шлунком.'],106:['Cuore','Un cuore a forma di scudo al centro del carapace. Spinge il sangue, che nei granchi è azzurrino, in tutto il corpo.','Серце у формі щита посередині панцира. Жене кров, у крабів блакитнувату, по всьому тілу.'],104:['Intestino','Un tubo sottile che dallo stomaco va dritto all’indietro fino alla coda, piegata sotto il corpo.','Тонка трубка від шлунка прямо назад до хвоста, підгорнутого під тіло.'],108:['Testicoli','A forma di H, ai lati del cuore.','У формі літери H, обабіч серця.'],109:['Ovari','A forma di H, ai lati del cuore. Pieni di uova diventano arancioni.','У формі літери H, обабіч серця. Коли повні яєць, стають помаранчевими.']},
+hermit:{104:['Intestino','Dallo stomaco va nell’addome molle, nascosto nella conchiglia, fino alla punta.','Від шлунка йде в м’яке черевце, сховане в мушлі, аж до кінчика.'],121:['Epatopancreas','Una parte grande sta nell’addome molle: per questo l’addome deve restare protetto nella conchiglia.','Велика його частина лежить у м’якому черевці: тому черевце мусить бути захищене мушлею.'],108:['Testicoli','Sono nell’addome molle, dentro la conchiglia.','Лежать у м’якому черевці, всередині мушлі.'],109:['Ovari','Sono nell’addome molle. La femmina porta poi le uova attaccate sotto l’addome.','Лежать у м’якому черевці. Потім самка носить яйця прикріпленими під черевцем.']},
+'glomeris-marginata':{120:['Ghiandole difensive','I forellini sono in fila al centro della schiena. Se è disturbato si arrotola a palla e libera un liquido appiccicoso e amaro.','Дірочки йдуть рядком посередині спини. Коли його турбують, він згортається клубком і виділяє липку гірку рідину.']},
+'birgus-latro':{122:['Polmone','Le branchie sono quasi scomparse: respira con una camera umida sotto il carapace che fa da polmone. In acqua profonda annega.','Зябра майже зникли: дихає вологою камерою під панциром, що працює як легеня. У глибокій воді тоне.']},
+'coenobita-clypeatus':{122:['Branchie e polmone','Respira aria con le branchie e con una camera umida sotto il carapace. Porta acqua nella conchiglia per tenerle bagnate.','Дихає повітрям зябрами й вологою камерою під панциром. Носить воду в мушлі, щоб тримати їх мокрими.']},
+'coenobita-perlatus':{122:['Branchie e polmone','Respira aria con le branchie e con una camera umida sotto il carapace. Porta acqua nella conchiglia per tenerle bagnate.','Дихає повітрям зябрами й вологою камерою під панциром. Носить воду в мушлі, щоб тримати їх мокрими.']},
+'demodex-folliculorum':{104:['Intestino','Mangia il sebo della pelle. Nel 2022 uno studio ha scoperto che ha anche un’apertura per gli scarti, che prima si credeva mancasse.','Їсть шкірне сало. У 2022 році дослідження показало, що в нього є отвір для відходів, якого раніше не помічали.']},
+'mastigoproctus-giganteus':{115:['Polmoni a libro','Ne ha due paia sotto l’addome: lamelle sottili come pagine, dove l’aria cede l’ossigeno al sangue.','Має дві пари під черевцем: тонкі пластинки, наче сторінки, де повітря віддає кисень крові.']}
+};
+const STING=['apis-mellifera','vespa-crabro','vespa-velutina','bombus-terrestris','polistes-dominula'];
+const NS='http://www.w3.org/2000/svg';
+const lat=ps=>{const m={};ps.forEach(p=>m[p[0]]=(p[2]||'').trim().toLowerCase());return m};
+function plan(ps,slug){const L=lat(ps);
+ if(L[5]==='truncus')return L[3]==='forcipulae'?'centi':'milli';
+ if(L[4]==='cephalon')return 'iso';
+ if(L[5]==='carapax')return L[8]==='abdomen'?'hermit':'crab';
+ if(L[4]==='caput')return L[7]==='elytra'?'beetle':'insect';
+ if(L[8]==='mesosoma')return 'scorpion';
+ if(L[4]==='gnathosoma')return L[5]==='scutum'?'tick':'mite';
+ if(L[8]==='corpus')return 'harvest';
+ if(L[11]==='mamillae')return 'spider';
+ if(L[11]==='flagellum')return 'uropyg';
+ if(L[1]==='pedes i')return 'ambly';
+ if(slug==='galeodes-araneoides')return 'solif';
+ if(slug==='chelifer-cancroides')return 'pseudo';
+ return L[8]?'ambly':null}
+const ok=ps=>!!plan(ps||[]);
 function box(svg,id){const M=svg.getScreenCTM();if(!M)return null;const I=M.inverse(),pt=svg.createSVGPoint();let b=null;
- svg.querySelectorAll(`.an-ins [data-p="${id}"]`).forEach(g=>{const r=g.getBoundingClientRect();if(!r.width)return;const c=[[r.left,r.top],[r.right,r.bottom]].map(([x,y])=>{pt.x=x;pt.y=y;const q=pt.matrixTransform(I);return [q.x,q.y]});
+ svg.querySelectorAll(`.an-ins [data-p="${id}"]`).forEach(g=>{const r=g.getBoundingClientRect();if(!r.width&&!r.height)return;const c=[[r.left,r.top],[r.right,r.bottom]].map(([x,y])=>{pt.x=x;pt.y=y;const q=pt.matrixTransform(I);return [q.x,q.y]});
   b=b?{x0:Math.min(b.x0,c[0][0]),y0:Math.min(b.y0,c[0][1]),x1:Math.max(b.x1,c[1][0]),y1:Math.max(b.y1,c[1][1])}:{x0:c[0][0],y0:c[0][1],x1:c[1][0],y1:c[1][1]}});
- if(b){b.w=b.x1-b.x0;b.h=b.y1-b.y0;b.cx=(b.x0+b.x1)/2}return b}
-function build(svg,sex,uk){
- const H=box(svg,4),P=box(svg,5),E=box(svg,7);if(!H||!P||!E)return null;
- const cx=E.cx,f=n=>n.toFixed(1),S=Math.min(E.w,E.h*.7);const sw=S/110;
- const ab0=E.y0+E.h*.24,ab1=E.y1-E.h*.1,abh=ab1-ab0,ew=E.w*.42; // half width usable
- const ay=t=>ab0+abh*t, mouth=H.y0+H.h*.12;
- let o='';
- // 107 tracheae
- let tr='';const nS=6;const xl=cx-ew*.9,xr=cx+ew*.9;
- tr+=`<path d="M${f(cx-ew*.62)} ${f(E.y0+E.h*.06)} L${f(cx-ew*.7)} ${f(ay(.92))} M${f(cx+ew*.62)} ${f(E.y0+E.h*.06)} L${f(cx+ew*.7)} ${f(ay(.92))}" fill="none" stroke="#7fb8e0" stroke-width="${f(sw*2.2)}" stroke-linecap="round"/>`;
- for(let i=0;i<nS;i++){const y=ay(.06+i*.16);[[xl,-1],[xr,1]].forEach(([x,s])=>{const xi=cx+s*ew*.68;
-  tr+=`<path d="M${f(x)} ${f(y)} L${f(xi)} ${f(y)} M${f(xi)} ${f(y)} q${f(-s*ew*.18)} ${f(-abh*.03)} ${f(-s*ew*.32)} ${f(-abh*.06)} M${f(xi)} ${f(y)} q${f(-s*ew*.18)} ${f(abh*.03)} ${f(-s*ew*.3)} ${f(abh*.07)}" fill="none" stroke="#7fb8e0" stroke-width="${f(sw*1.3)}" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(sw*2.6)}" fill="#fff" stroke="#3f7fae" stroke-width="${f(sw*1.2)}"/>`})}
- o+=`<g data-p="107">${tr}</g>`;
- // 108/109 gonads
- let gn='';const gy=ay(.6),gx=ew*.36;
- if(sex==='f'){[-1,1].forEach(s=>{for(let j=0;j<4;j++){const x0=cx+s*gx*(.7+j*.18),y0=gy-abh*.2,y1=gy+abh*.12;gn+=`<path d="M${f(x0)} ${f(y0)} Q${f(x0+s*sw*4)} ${f((y0+y1)/2)} ${f(cx+s*gx*.5)} ${f(y1)}" fill="none" stroke="#e9a98c" stroke-width="${f(sw*2.4)}" stroke-linecap="round"/>`;for(let e=0;e<3;e++){const tt=.25+e*.25;gn+=`<ellipse cx="${f(x0+(cx+s*gx*.5-x0)*tt*tt+s*sw*2*tt)}" cy="${f(y0+(y1-y0)*tt)}" rx="${f(sw*(2.6+e*1))}" ry="${f(sw*(3.2+e*1.3))}" fill="#fbe3c9" stroke="#d98466" stroke-width="${f(sw*.8)}"/>`}}});
-  gn+=`<path d="M${f(cx-gx*.5)} ${f(gy+abh*.12)} Q${f(cx)} ${f(gy+abh*.22)} ${f(cx+gx*.5)} ${f(gy+abh*.12)} M${f(cx)} ${f(gy+abh*.19)} L${f(cx)} ${f(ay(.98))}" fill="none" stroke="#d98466" stroke-width="${f(sw*2.2)}"/>`}
- else{[-1,1].forEach(s=>{[[.95,-.08],[1.25,.04],[.9,.13]].forEach(([k,dy])=>{gn+=`<circle cx="${f(cx+s*gx*k)}" cy="${f(gy+abh*dy)}" r="${f(sw*5.5)}" fill="#f6efe2" stroke="#b9a27c" stroke-width="${f(sw*1)}"/>`});gn+=`<path d="M${f(cx+s*gx*.95)} ${f(gy+abh*.17)} Q${f(cx+s*gx*.4)} ${f(gy+abh*.26)} ${f(cx)} ${f(gy+abh*.28)}" fill="none" stroke="#b9a27c" stroke-width="${f(sw*1.6)}"/>`});gn+=`<path d="M${f(cx)} ${f(gy+abh*.28)} L${f(cx)} ${f(ay(.98))}" stroke="#b9a27c" stroke-width="${f(sw*1.8)}"/>`}
- const gid=sex==='f'?109:108;o+=`<g data-p="${gid}">${gn}</g>`;
- // 103 flight muscles
- let mu='';const m0=E.y0+E.h*.02,m1=E.y0+E.h*.2;[-1,1].forEach(s=>{const xa=cx+s*ew*.12,xb=cx+s*ew*.55;mu+=`<path d="M${f(xa)} ${f(m0)} L${f(xb)} ${f(m0+E.h*.02)} L${f(xb)} ${f(m1)} L${f(xa)} ${f(m1)} Z" fill="#d98a86" stroke="#a24f4c" stroke-width="${f(sw*1)}"/>`;for(let i=1;i<6;i++){const x=xa+(xb-xa)*i/6;mu+=`<line x1="${f(x)}" y1="${f(m0+E.h*.012*i/6+sw)}" x2="${f(x)}" y2="${f(m1-sw)}" stroke="#a24f4c" stroke-width="${f(sw*.7)}" opacity=".7"/>`}});
- o+=`<g data-p="103">${mu}</g>`;
- // 102 nerve cord
- let nv=`<path d="M${f(cx)} ${f(H.y0+H.h*.6)} L${f(cx)} ${f(ay(.62))}" stroke="#e6c94a" stroke-width="${f(sw*1.6)}"/>`;
- const gang=[H.y0+H.h*.72,P.y0+P.h*.5,E.y0+E.h*.06,E.y0+E.h*.15,ay(.18),ay(.4),ay(.62)];gang.forEach((y,i)=>{nv+=`<ellipse cx="${f(cx)}" cy="${f(y)}" rx="${f(sw*(i<4?4.2:3.2))}" ry="${f(sw*(i<4?3.4:2.6))}" fill="#f7e27a" stroke="#a88a1c" stroke-width="${f(sw*.9)}"/>`});
- o+=`<g data-p="102">${nv}</g>`;
- // 104 gut: esophagus -> crop -> midgut loop -> hindgut
- const cY=P.y1-P.h*.05,mg0=E.y0+E.h*.2;
- const gut=`M${f(cx)} ${f(mouth)} L${f(cx)} ${f(cY-P.h*.3)}`;
+ return b?fin(b):null}
+const fin=b=>{b.w=b.x1-b.x0;b.h=b.y1-b.y0;b.cx=(b.x0+b.x1)/2;b.cy=(b.y0+b.y1)/2;b.at=(fx,fy)=>[b.x0+b.w*fx,b.y0+b.h*fy];return b};
+const sub=(b,f0,f1)=>fin({x0:b.x0,x1:b.x1,y0:b.y0+b.h*f0,y1:b.y0+b.h*f1});
+// ---------- drawing kit ----------
+function kit(S){const sw=S/110,f=n=>(+n).toFixed(1);const K={sw,f,
+ ell:(x,y,rx,ry,fill,st,w)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(Math.max(rx,.5))}" ry="${f(Math.max(ry,.5))}" fill="${fill}" stroke="${st}" stroke-width="${f((w||1)*sw)}"/>`,
+ line:(pts,st,w,extra)=>`<path d="M${pts.map(p=>f(p[0])+' '+f(p[1])).join(' L')}" fill="none" stroke="${st}" stroke-width="${f(w*sw)}" stroke-linecap="round" stroke-linejoin="round" ${extra||''}/>`,
+ tube:(d,w,fill,st)=>`<path d="${d}" fill="none" stroke="${st}" stroke-width="${f(w*sw+2*sw)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${f(w*sw)}" stroke-linecap="round"/>`,
+ brain:(x,y,w,h)=>K.ell(x-w*.25,y,w*.27,h*.5,'#f4d9e8','#a5527e')+K.ell(x+w*.25,y,w*.27,h*.5,'#f4d9e8','#a5527e'),
+ cord:(x,y0,y1,n,big)=>{let o=K.line([[x,y0],[x,y1]],'#d9b93a',1.6);for(let i=0;i<n;i++){const y=y0+(y1-y0)*(n<2?0:i/(n-1));o+=K.ell(x,y,sw*(big||3.4),sw*(big||3.4)*.8,'#f7e27a','#a88a1c',.9)}return o},
+ heart:(x,y0,y1,n)=>{let o=K.line([[x,y0],[x,y1]],'#c23a32',2);const s=Math.min(sw*5,(y1-y0)/(n*2.2));for(let i=0;i<n;i++){const y=y0+(y1-y0)*(i+.5)/n;o+=`<path d="M${f(x)} ${f(y-s)} q${f(s*.75)} ${f(s)} 0 ${f(s*1.9)} q${f(-s*.75)} ${f(-s*.8)} 0 ${f(-s*1.9)}Z" fill="#e2564c" stroke="#8f201a" stroke-width="${f(sw*.6)}"/>`}return o},
+ spir:(x,y,dir,len)=>K.line([[x,y],[x+dir*len,y]],'#7fb8e0',1.3)+K.line([[x+dir*len,y],[x+dir*len*1.5,y-len*.35]],'#7fb8e0',1.1)+K.line([[x+dir*len,y],[x+dir*len*1.45,y+len*.4]],'#7fb8e0',1.1)+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(sw*2.4)}" fill="#fff" stroke="#3f7fae" stroke-width="${f(sw*1.1)}"/>`,
+ lobes:(b,n,fill,st)=>{let o='';for(let i=0;i<n;i++){const t=(i+.5)/n,y=b.y0+b.h*t;[-1,1].forEach(s=>{o+=K.ell(b.cx+s*b.w*.26,y,b.w*.2,b.h/n*.55,fill,st,.8)})}return o},
+ book:(x,y,w,h)=>{let o=`<rect x="${f(x-w/2)}" y="${f(y-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h*.25)}" fill="#f6e6ef" stroke="#9c5a7c" stroke-width="${f(sw)}"/>`;for(let i=1;i<5;i++){const yy=y-h/2+h*i/5;o+=K.line([[x-w*.38,yy],[x+w*.38,yy]],'#9c5a7c',.7)}return o},
+ gonad:(sex,x,y,w,h)=>{let o='';if(sex==='f'){[-1,1].forEach(s=>{for(let j=0;j<3;j++){const x0=x+s*w*(.25+j*.12),y0=y-h*.5,x1=x+s*w*.12,y1=y+h*.4;o+=`<path d="M${f(x0)} ${f(y0)} Q${f(x0+s*w*.08)} ${f(y)} ${f(x1)} ${f(y1)}" fill="none" stroke="#e9a98c" stroke-width="${f(sw*2.2)}" stroke-linecap="round"/>`;for(let e=0;e<3;e++){const tt=.2+e*.28;o+=K.ell(x0+(x1-x0)*tt*tt,y0+(y1-y0)*tt,Math.min(w*.07,sw*(2.4+e))*1,Math.min(h*.08,sw*(3+e*1.2)),'#fbe3c9','#d98466',.8)}}});o+=K.line([[x-w*.12,y+h*.4],[x,y+h*.5],[x+w*.12,y+h*.4]],'#d98466',2)}
+  else{[-1,1].forEach(s=>{[[.3,-.3],[.42,0],[.3,.28]].forEach(([k,dy])=>{o+=`<circle cx="${f(x+s*w*k)}" cy="${f(y+h*dy)}" r="${f(Math.min(w*.11,h*.16,sw*5.5))}" fill="#f6efe2" stroke="#b9a27c" stroke-width="${f(sw)}"/>`});o+=K.line([[x+s*w*.3,y+h*.4],[x+s*w*.12,y+h*.5],[x,y+h*.52]],'#b9a27c',1.6)})}return o},
+ muscle:(x0,y0,x1,y1)=>{let o=`<path d="M${f(x0)} ${f(y0)} L${f(x1)} ${f(y0)} L${f(x1)} ${f(y1)} L${f(x0)} ${f(y1)} Z" fill="#d98a86" stroke="#a24f4c" stroke-width="${f(sw)}"/>`;for(let i=1;i<6;i++){const x=x0+(x1-x0)*i/6;o+=K.line([[x,y0+sw],[x,y1-sw]],'#a24f4c',.7,'opacity=".7"')}return o},
+ grape:(x,y,r)=>{let o='';[[0,0],[-.7,.5],[.7,.5],[0,1],[-.6,-.6],[.6,-.6]].forEach(([a,c])=>o+=K.ell(x+a*r,y+c*r,r*.55,r*.55,'#cfe6a8','#6f8f3a',.7));return o},
+ malp:(x,y,dx,dy,n)=>{let o='';for(let i=0;i<n;i++){const a=(i/(n-1||1)-.5)*2,ex=x+dx*a,ey=y+dy*(.4+.6*Math.abs(Math.sin(i*1.7)));o+=`<path d="M${f(x)} ${f(y)} C${f(x+dx*a*.4)} ${f(y-dy*.4)} ${f(ex)} ${f(ey-dy*.5)} ${f(ex)} ${f(ey)}" fill="none" stroke="#a6c43a" stroke-width="${f(sw*1.3)}" stroke-linecap="round"/>`}return o}
+};return K}
+const G=(id,s)=>`<g data-p="${id}">${s}</g>`;
+// ---------- body plans ----------
+function insect(R,K,sex,o,pl,slug,ps){const {H,Th,A}=R,L=lat(ps),beetle=pl==='beetle',wings=!!L[7],f=K.f,sw=K.sw;
+ const cx=A.cx,ew=Math.min(A.w*.42,A.h*.3),ab0=beetle?A.y0+A.h*.24:A.y0+A.h*.08,ab1=A.y1-A.h*(beetle?.1:.08),abh=ab1-ab0,ay=t=>ab0+abh*t;
+ const out=[],P={};
+ // tracheae
+ let tr='';const xl=cx-ew*.9,xr=cx+ew*.9;tr+=K.line([[cx-ew*.62,ay(0)],[cx-ew*.68,ay(.92)]],'#7fb8e0',2)+K.line([[cx+ew*.62,ay(0)],[cx+ew*.68,ay(.92)]],'#7fb8e0',2);
+ for(let i=0;i<6;i++){const y=ay(.06+i*.16);tr+=K.spir(xl,y,1,ew*.28)+K.spir(xr,y,-1,ew*.28)}
+ out.push(G(107,tr));P[107]=[xr,ay(.3)];
+ // gonads
+ const gid=sex==='f'?109:108;out.push(G(gid,K.gonad(sex,cx,ay(.62),ew*1.6,abh*.42)));P[gid]=[cx+ew*.62,ay(.55)];
+ // muscles
+ if(wings){let m0,m1,xa,xb;if(beetle||L[5]!=='thorax'){m0=A.y0+A.h*.02;m1=A.y0+A.h*(beetle?.2:.12)}else{m0=Th.y0+Th.h*.22;m1=Th.y1-Th.h*.12}
+  const tw=(beetle||L[5]!=='thorax')?ew:Th.w*.42;let mu='';[-1,1].forEach(s=>{mu+=K.muscle(Math.min(cx+s*tw*.14,cx+s*tw*.6),m0,Math.max(cx+s*tw*.14,cx+s*tw*.6),m1)});out.push(G(103,mu));P[103]=[cx+tw*.42,(m0+m1)/2]}
+ else{const m0=Th.y0+Th.h*.3,m1=Th.y1-Th.h*.1,tw=Th.w*.4;let mu='';[-1,1].forEach(s=>{mu+=K.muscle(Math.min(cx+s*tw*.2,cx+s*tw*.85),m0,Math.max(cx+s*tw*.2,cx+s*tw*.85),m1)});out.push(G(110,mu));P[110]=[cx+tw*.55,(m0+m1)/2]}
+ // nerve cord
+ out.push(G(102,K.line([[cx,H.y0+H.h*.6],[cx,ay(.62)]],'#d9b93a',1.6)+[H.y0+H.h*.72,Th.cy,ay(-.02),ay(.18),ay(.4),ay(.62)].map((y,i)=>K.ell(cx,y,sw*(i<3?4:3),sw*(i<3?3.3:2.5),'#f7e27a','#a88a1c',.9)).join('')));P[102]=[Th.x1,Th.cy];
+ // gut
+ const mouth=H.y0+H.h*.12,cr0=Th.y0+Th.h*.35,cr1=beetle?A.y0+A.h*.2:A.y0+A.h*.06,mg0=cr1;
  const mid=`M${f(cx)} ${f(mg0)} C${f(cx+ew*.5)} ${f(ay(.05))} ${f(cx+ew*.5)} ${f(ay(.3))} ${f(cx)} ${f(ay(.32))} S${f(cx-ew*.5)} ${f(ay(.55))} ${f(cx-ew*.05)} ${f(ay(.6))}`;
- const hind=`M${f(cx-ew*.05)} ${f(ay(.6))} C${f(cx+ew*.28)} ${f(ay(.66))} ${f(cx+ew*.2)} ${f(ay(.86))} ${f(cx)} ${f(E.y1-E.h*.04)}`;
- let gt=`<path d="${gut}" fill="none" stroke="#c97b35" stroke-width="${f(sw*3)}" stroke-linecap="round"/>`+
-  `<ellipse cx="${f(cx)}" cy="${f((cY+mg0)/2)}" rx="${f(ew*.17)}" ry="${f((mg0-cY)/2+P.h*.32)}" fill="#e7a35c" stroke="#9b5a22" stroke-width="${f(sw)}"/>`+
-  `<path d="${mid}" fill="none" stroke="#9b5a22" stroke-width="${f(sw*9.5)}" stroke-linecap="round"/><path d="${mid}" fill="none" stroke="#e39a52" stroke-width="${f(sw*7.5)}" stroke-linecap="round"/>`+
-  `<path d="${hind}" fill="none" stroke="#9b5a22" stroke-width="${f(sw*5.5)}" stroke-linecap="round"/><path d="${hind}" fill="none" stroke="#c9813f" stroke-width="${f(sw*3.8)}" stroke-linecap="round"/>`;
- o+=`<g data-p="104">${gt}</g>`;
- // 105 malpighian tubules at the midgut/hindgut junction
- let mp='';const jx=cx-ew*.05,jy=ay(.6);[[-.55,-.15],[-.6,.2],[.5,-.05],[.45,.28],[-.3,.35],[.15,.38]].forEach(([dx,dy],i)=>{const ex=jx+dx*ew,ey=jy+dy*abh;mp+=`<path d="M${f(jx)} ${f(jy)} C${f(jx+dx*ew*.3)} ${f(jy-abh*.12)} ${f(ex-dx*ew*.2)} ${f(ey+abh*.1)} ${f(ex)} ${f(ey)}" fill="none" stroke="#a6c43a" stroke-width="${f(sw*1.3)}" stroke-linecap="round"/>`});
- o+=`<g data-p="105">${mp}</g>`;
- // 106 dorsal vessel (top-most)
- let ht=`<path d="M${f(cx)} ${f(H.y1-H.h*.25)} L${f(cx)} ${f(ay(.82))}" stroke="#c23a32" stroke-width="${f(sw*2)}" stroke-linecap="round"/>`;
- for(let i=0;i<7;i++){const y=ay(.04+i*.12);ht+=`<path d="M${f(cx)} ${f(y-sw*5)} q${f(sw*3.6)} ${f(sw*5)} 0 ${f(sw*9)} q${f(-sw*3.6)} ${f(-sw*4)} 0 ${f(-sw*9)}Z" fill="#e2564c" stroke="#8f201a" stroke-width="${f(sw*.6)}"/>`}
- o+=`<g data-p="106">${ht}</g>`;
- // 101 brain (in head, above everything)
- o+=`<g data-p="101"><ellipse cx="${f(cx-H.w*.13)}" cy="${f(H.y0+H.h*.48)}" rx="${f(H.w*.14)}" ry="${f(H.h*.17)}" fill="#f4d9e8" stroke="#a5527e" stroke-width="${f(sw)}"/><ellipse cx="${f(cx+H.w*.13)}" cy="${f(H.y0+H.h*.48)}" rx="${f(H.w*.14)}" ry="${f(H.h*.17)}" fill="#f4d9e8" stroke="#a5527e" stroke-width="${f(sw)}"/></g>`;
- const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','an-ins an-org');g.innerHTML=o;
+ const hind=`M${f(cx-ew*.05)} ${f(ay(.6))} C${f(cx+ew*.28)} ${f(ay(.66))} ${f(cx+ew*.2)} ${f(ay(.86))} ${f(cx)} ${f(A.y1-A.h*.03)}`;
+ const crw=Math.min(ew*.17,Th.w*.2);
+ out.push(G(104,K.line([[cx,mouth],[cx,cr0]],'#c97b35',3)+K.ell(cx,(cr0+cr1)/2,crw,Math.max((cr1-cr0)/2,sw*4),'#e7a35c','#9b5a22')+K.tube(mid,Math.min(7.5,ew/sw*.32),'#e39a52','#9b5a22')+K.tube(hind,Math.min(3.8,ew/sw*.18),'#c9813f','#9b5a22')));P[104]=[cx+ew*.33,ay(.2)];
+ const jx=cx-ew*.05,jy=ay(.6);out.push(G(105,K.malp(jx,jy,ew*.6,abh*.3,6)));P[105]=[cx-ew*.62,ay(.48)];
+ out.push(G(106,K.heart(cx,H.y1-H.h*.25,ay(.82),7)));P[106]=[cx+ew*.08,ay(.8)];
+ out.push(G(101,K.brain(cx,H.y0+H.h*.48,H.w*.52,H.h*.34)));P[101]=[H.x1+K.sw*6,H.y0+H.h*.4];
+ // extras
+ if(sex==='f'&&STING.includes(slug)){out.push(G(128,K.ell(cx,ay(.93),ew*.12,abh*.06,'#f3df9a','#9a7a1a')+K.line([[cx,ay(.98)],[cx,A.y1+A.h*.02]],'#5a4a1a',1.6)));P[128]=[cx-ew*.5,ay(.95)]}
+ if(sex==='f'&&slug==='formica-rufa'){out.push(G(129,K.ell(cx,ay(.9),ew*.2,abh*.08,'#f3df9a','#9a7a1a')));P[129]=[cx-ew*.5,ay(.92)]}
+ if(slug==='lampyris-noctiluca'){out.push(G(130,`<ellipse cx="${f(cx)}" cy="${f(A.y1-A.h*.12)}" rx="${f(ew*.5)}" ry="${f(A.h*.08)}" fill="#f4f7a0" stroke="#b6b83a" stroke-width="${f(sw)}" opacity=".95"/>`));P[130]=[cx-ew*.55,A.y1-A.h*.12]}
+ return {svg:out.join(''),P}}
+function arach(R,K,sex,o,pl,slug){const {P:Pr,O,M,Tl,Ch,Pp}=R,f=K.f,sw=K.sw,out=[],P={},cx=O.cx;
+ const ow=O.w;
+ // gut lobes (diverticula / digestive glands)
+ const gb=fin({x0:O.x0+ow*.12,x1:O.x1-ow*.12,y0:O.y0+O.h*.12,y1:O.y1-O.h*(pl==='spider'?.28:.1)});
+ const gutId=pl==='scorpion'?126:114;
+ let gl=K.lobes(gb,pl==='mite'||pl==='tick'?3:4,'#efc58e','#a8702e');
+ const end=pl==='scorpion'&&M?[cx,M.y1-M.h*.04]:[cx,O.y1-O.h*.04];
+ let gut=K.line([[cx,Pr.y0+Pr.h*.1],[cx,end[1]]],'#c97b35',2.6);
+ if(pl==='scorpion'){out.push(G(126,gl));P[126]=[O.x0+ow*.06,O.y0+O.h*.62];out.push(G(104,gut));P[104]=[cx+(M?M.w*.6:ow*.2),M?M.cy:O.y1]}
+ else{out.push(G(114,gl+gut));P[114]=[O.x0+ow*.05,O.y0+O.h*.55]}
+ // gonads
+ const gid=sex==='f'?109:108;const gy=pl==='scorpion'?O.y0+O.h*.5:O.y0+O.h*.62;out.push(G(gid,K.gonad(sex,cx,gy,ow*.6,O.h*.3)));P[gid]=[cx+ow*.3,gy+O.h*.05];
+ // respiration
+ if(['spider','ambly','uropyg','scorpion'].includes(pl)){const n=pl==='scorpion'?4:pl==='spider'?1:2;let bl='';for(let i=0;i<n;i++){const y=O.y0+O.h*(pl==='scorpion'?.25+i*.17:.14+i*.16);[-1,1].forEach(s=>bl+=K.book(cx+s*ow*.3,y,ow*.16,Math.min(O.h*.1,ow*.12)))}out.push(G(115,bl));P[115]=[O.x1-ow*.02,O.y0+O.h*(pl==='scorpion'?.25:.14)]}
+ else if(pl!=='mite'){const y=pl==='tick'?O.y0+O.h*.55:O.y0+O.h*.45;let tr='';[-1,1].forEach(s=>{tr+=K.spir(cx+s*ow*.42,y,-s,ow*.18);tr+=K.line([[cx+s*ow*.3,y],[cx+s*ow*.2,O.y0+O.h*.15]],'#7fb8e0',1);tr+=K.line([[cx+s*ow*.3,y],[cx+s*ow*.18,O.y1-O.h*.15]],'#7fb8e0',1)});out.push(G(107,tr));P[107]=[O.x1+sw*4,y]}
+ // heart
+ if(pl!=='mite'){const h0=O.y0+O.h*.08,h1=pl==='scorpion'?O.y1-O.h*.05:O.y0+O.h*.6;out.push(G(106,K.heart(cx,h0,h1,pl==='scorpion'?7:4)));P[106]=[cx+sw*6,h1-O.h*.05]}
+ // prosoma organs
+ if(pl==='spider'||pl==='ambly'||pl==='uropyg'){out.push(G(113,`<rect x="${f(cx-Pr.w*.13)}" y="${f(Pr.y0+Pr.h*.38)}" width="${f(Pr.w*.26)}" height="${f(Pr.h*.18)}" rx="${f(Pr.h*.06)}" fill="#e7a35c" stroke="#9b5a22" stroke-width="${f(sw)}"/>`));P[113]=[Pr.x0-sw*4,Pr.y0+Pr.h*.47]}
+ if(pl==='spider'){let vg='';[-1,1].forEach(s=>vg+=K.ell(cx+s*Pr.w*.16,Pr.y0+Pr.h*.2,Pr.w*.08,Pr.h*.16,'#d6f0b0','#5f8f2a'));vg+=K.line([[cx-Pr.w*.16,Pr.y0],[cx-Pr.w*.16,Pr.y0+Pr.h*.06]],'#5f8f2a',1.2)+K.line([[cx+Pr.w*.16,Pr.y0],[cx+Pr.w*.16,Pr.y0+Pr.h*.06]],'#5f8f2a',1.2);out.push(G(112,vg));P[112]=[Pr.x1+sw*4,Pr.y0+Pr.h*.18]}
+ if(pl==='spider'){let sg='';const sy=O.y0+O.h*.8;for(let i=0;i<6;i++){const a=(i/5-.5);sg+=K.ell(cx+a*ow*.5,sy-Math.abs(a)*O.h*.06,ow*.07,O.h*.06,'#fbf6e8','#b3a37a',.8)+K.line([[cx+a*ow*.5,sy],[cx+a*ow*.12,O.y1-O.h*.01]],'#b3a37a',.8)}out.push(G(116,sg));P[116]=[O.x0+ow*.08,sy]}
+ if(pl==='scorpion'&&Tl){out.push(G(127,K.ell(Tl.cx-Tl.w*.12,Tl.y0+Tl.h*.35,Tl.w*.14,Tl.h*.2,'#d6f0b0','#5f8f2a')+K.ell(Tl.cx+Tl.w*.12,Tl.y0+Tl.h*.35,Tl.w*.14,Tl.h*.2,'#d6f0b0','#5f8f2a')));P[127]=[Tl.x1+sw*4,Tl.y0+Tl.h*.35]}
+ if(pl==='scorpion'&&M){out.push(G(102,K.cord(cx+sw*3,O.y0,M.y1-M.h*.05,9,2.6)));P[102]=[M.x0-sw*4,M.y0+M.h*.3]}
+ if(pl==='pseudo'&&Pp){let vg='';[[.12,.15],[.88,.15]].forEach(([a,b])=>vg+=K.ell(Pp.x0+Pp.w*a,Pp.y0+Pp.h*b,Pp.w*.035,Pp.h*.1,'#d6f0b0','#5f8f2a'));out.push(G(112,vg));P[112]=[Pp.x0+Pp.w*.12,Pp.y0+Pp.h*.32]}
+ if(pl==='pseudo'&&Ch){out.push(G(116,K.ell(Ch.cx-Ch.w*.2,Ch.cy,Ch.w*.14,Ch.h*.3,'#fbf6e8','#b3a37a')+K.ell(Ch.cx+Ch.w*.2,Ch.cy,Ch.w*.14,Ch.h*.3,'#fbf6e8','#b3a37a')));P[116]=[Ch.x1+sw*5,Ch.cy]}
+ if(pl==='uropyg'){out.push(G(119,K.ell(cx-ow*.14,O.y1-O.h*.08,ow*.1,O.h*.06,'#f3df9a','#9a7a1a')+K.ell(cx+ow*.14,O.y1-O.h*.08,ow*.1,O.h*.06,'#f3df9a','#9a7a1a')));P[119]=[O.x0-sw*4,O.y1-O.h*.08]}
+ if(pl==='harvest'){out.push(G(118,K.ell(O.x0+ow*.14,O.y0+O.h*.14,ow*.06,O.h*.06,'#f3df9a','#9a7a1a')+K.ell(O.x1-ow*.14,O.y0+O.h*.14,ow*.06,O.h*.06,'#f3df9a','#9a7a1a')));P[118]=[O.x0-sw*4,O.y0+O.h*.14]}
+ if(pl==='mite'||pl==='tick'){out.push(G(117,K.grape(cx-ow*.22,O.y0+O.h*.18,Math.min(ow,O.h)*.06)+K.grape(cx+ow*.22,O.y0+O.h*.18,Math.min(ow,O.h)*.06)));P[117]=[O.x1-ow*.05,O.y0+O.h*.16]}
+ if(pl==='tick'){out.push(G(105,K.malp(cx,O.y1-O.h*.2,ow*.3,O.h*.12,4)));P[105]=[O.x0+ow*.1,O.y1-O.h*.2]}
+ if(pl==='mite'){const m0=O.y0+O.h*.25,m1=O.y0+O.h*.4;let mu='';[-1,1].forEach(s=>mu+=K.muscle(Math.min(cx+s*ow*.3,cx+s*ow*.44),m0,Math.max(cx+s*ow*.3,cx+s*ow*.44),m1));out.push(G(110,mu));P[110]=[O.x0-sw*4,(m0+m1)/2]}
+ // brain on top
+ const bx=pl==='mite'||pl==='tick'||pl==='harvest'?[cx,O.y0+O.h*.2]:[cx,Pr.y0+Pr.h*.68],bw=(pl==='mite'||pl==='tick'||pl==='harvest')?ow*.3:Pr.w*.4,bh=(pl==='mite'||pl==='tick'||pl==='harvest')?O.h*.1:Pr.h*.26;
+ const bid=['spider','ambly','uropyg','solif','pseudo'].includes(pl)?111:101;
+ out.push(G(bid,bid===111?K.ell(bx[0],bx[1],bw*.5,bh*.5,'#f4d9e8','#a5527e')+[-.9,-.5,.5,.9].map(a=>K.line([[bx[0]+a*bw*.4,bx[1]],[bx[0]+a*bw*.9,bx[1]+(Math.abs(a)>.7?bh*.2:-bh*.3)]],'#a5527e',1)).join(''):K.brain(bx[0],bx[1],bw,bh)));P[bid]=[bx[0]-bw*.9,bx[1]];
+ return {svg:out.join(''),P}}
+function myria(R,K,sex,o,pl,slug){const {H,B,Ch}=R,f=K.f,sw=K.sw,out=[],P={},cx=B.cx,w=B.w,n=Math.max(8,Math.round(B.h/Math.max(w*.55,1)));
+ const y0=B.y0+B.h*.02,y1=B.y1-B.h*.02,yy=t=>y0+(y1-y0)*t;
+ let tr='';for(let i=0;i<n;i++){const s=i%2?1:-1,y=yy((i+.5)/n);tr+=K.spir(cx+s*w*.42,y,-s,w*.16)}out.push(G(107,tr));P[107]=[B.x1+sw*5,yy(.3)];
+ const gid=sex==='f'?109:108;
+ if(pl==='centi'){out.push(G(131,`<path d="M${f(cx+w*.14)} ${f(yy(.25))} L${f(cx+w*.14)} ${f(yy(.95))}" stroke="#e9a98c" stroke-width="${f(Math.min(w*.1,sw*3))}" stroke-linecap="round"/>`));P[131]=[cx+w*.5,yy(.7)]}
+ else{let g='';[-1,1].forEach(s=>g+=K.line([[cx+s*w*.18,yy(.75)],[cx+s*w*.18,yy(.08)],[cx+s*w*.05,yy(.03)]],sex==='f'?'#e9a98c':'#d8c9a8',Math.min(w*.08/sw,2.6)));out.push(G(gid,g));P[gid]=[B.x0-sw*5,yy(.12)]}
+ out.push(G(104,K.line([[cx,H.y0+H.h*.15],[cx,y1]],'#9b5a22',Math.min(w*.32/sw,9))+K.line([[cx,H.y0+H.h*.15],[cx,y1]],'#e39a52',Math.min(w*.32/sw,9)-2)));P[104]=[B.x0-sw*5,yy(.5)];
+ out.push(G(105,K.line([[cx,yy(.8)],[cx-w*.25,yy(.6)],[cx-w*.25,yy(.25)]],'#a6c43a',1.2)+K.line([[cx,yy(.8)],[cx+w*.25,yy(.6)],[cx+w*.25,yy(.25)]],'#a6c43a',1.2)));P[105]=[B.x1+sw*5,yy(.6)];
+ out.push(G(102,K.cord(cx-w*.08,H.y0+H.h*.7,y1-B.h*.02,Math.min(n,22),Math.min(2.8,w*.08/sw))));P[102]=[B.x0-sw*5,yy(.82)];
+ out.push(G(106,K.heart(cx+w*.04,yy(.02),yy(.97),Math.min(n,14))));P[106]=[B.x1+sw*5,yy(.9)];
+ if(pl==='centi'&&Ch){out.push(G(112,K.ell(Ch.x0+Ch.w*.28,Ch.cy,Ch.w*.1,Ch.h*.28,'#d6f0b0','#5f8f2a')+K.ell(Ch.x1-Ch.w*.28,Ch.cy,Ch.w*.1,Ch.h*.28,'#d6f0b0','#5f8f2a')));P[112]=[Ch.x1+sw*5,Ch.cy]}
+ if(pl==='milli'){let dg='';if(slug==='glomeris-marginata'){for(let i=1;i<6;i++)dg+=`<circle cx="${f(cx)}" cy="${f(yy(i/6))}" r="${f(sw*2.6)}" fill="#f3df9a" stroke="#9a7a1a" stroke-width="${f(sw*.9)}"/>`}else{for(let i=1;i<n;i+=2)[-1,1].forEach(s=>dg+=`<circle cx="${f(cx+s*w*.36)}" cy="${f(yy(i/n))}" r="${f(Math.min(sw*2.4,w*.07))}" fill="#f3df9a" stroke="#9a7a1a" stroke-width="${f(sw*.8)}"/>`)}out.push(G(120,dg));P[120]=[B.x1+sw*5,yy(.45)]}
+ out.push(G(101,K.brain(cx,H.y0+H.h*.45,H.w*.55,H.h*.32)));P[101]=[H.x1+sw*5,H.y0+H.h*.4];
+ return {svg:out.join(''),P}}
+function iso(R,K,sex,o,pl){const {H,Th,A}=R,f=K.f,sw=K.sw,out=[],P={},cx=Th.cx,w=Th.w;const bot=A||Th;
+ out.push(G(123,[0,1].map(i=>[-1,1].map(s=>`<ellipse cx="${f(cx+s*bot.w*.22)}" cy="${f(bot.y0+bot.h*(.3+i*.32))}" rx="${f(bot.w*.12)}" ry="${f(bot.h*.12)}" fill="#ffffff" stroke="#8aa0b0" stroke-width="${f(sw)}"/>`).join('')).join('')));P[123]=[bot.x1+sw*4,bot.y0+bot.h*.3];
+ const gid=sex==='f'?109:108;out.push(G(gid,K.gonad(sex,cx,Th.y0+Th.h*.42,w*.62,Th.h*.34)));P[gid]=[cx+w*.32,Th.y0+Th.h*.28];
+ if(sex==='f'){out.push(G(124,`<ellipse cx="${f(cx)}" cy="${f(Th.y0+Th.h*.3)}" rx="${f(w*.36)}" ry="${f(Th.h*.22)}" fill="#fff4e0" fill-opacity=".55" stroke="#c9a46a" stroke-dasharray="${f(sw*3)} ${f(sw*2)}" stroke-width="${f(sw*1.2)}"/>`+[0,1,2,3,4].map(i=>K.ell(cx-w*.2+i*w*.1,Th.y0+Th.h*(.26+(i%2)*.08),sw*2.8,sw*2.8,'#fbe3c9','#d98466',.7)).join('')));P[124]=[Th.x0-sw*4,Th.y0+Th.h*.3]}
+ let hp='';[-1,1].forEach(s=>[.14,.24].forEach(k=>hp+=`<path d="M${f(cx+s*w*.05)} ${f(H.y1)} C${f(cx+s*w*k)} ${f(Th.y0+Th.h*.3)} ${f(cx+s*w*(k+.04))} ${f(Th.y0+Th.h*.7)} ${f(cx+s*w*(k-.02))} ${f(Th.y1-Th.h*.04)}" fill="none" stroke="#b07a2a" stroke-width="${f(sw*3.4)}" stroke-linecap="round"/><path d="M${f(cx+s*w*.05)} ${f(H.y1)} C${f(cx+s*w*k)} ${f(Th.y0+Th.h*.3)} ${f(cx+s*w*(k+.04))} ${f(Th.y0+Th.h*.7)} ${f(cx+s*w*(k-.02))} ${f(Th.y1-Th.h*.04)}" fill="none" stroke="#f0c25e" stroke-width="${f(sw*2.2)}" stroke-linecap="round"/>`));out.push(G(121,hp));P[121]=[Th.x0-sw*4,Th.y0+Th.h*.7];
+ out.push(G(104,K.tube(`M${f(cx)} ${f(H.y0+H.h*.3)} L${f(cx)} ${f(bot.y1-bot.h*.05)}`,Math.min(5,w*.1/sw),'#e39a52','#9b5a22')));P[104]=[cx+w*.36,Th.y0+Th.h*.86];
+ out.push(G(102,K.cord(cx-w*.06,H.y0+H.h*.8,Th.y1-Th.h*.06,7,2.8)));P[102]=[Th.x1+sw*4,Th.y0+Th.h*.55];
+ out.push(G(106,K.heart(cx+w*.04,Th.y0+Th.h*.62,bot.y0+bot.h*.6,4)));P[106]=[Th.x1+sw*4,Th.y1-Th.h*.1];
+ out.push(G(101,K.brain(cx,H.cy,H.w*.5,H.h*.4)));P[101]=[H.x1+sw*4,H.cy];
+ return {svg:out.join(''),P}}
+function crab(R,K,sex,o,pl,slug){const {C,A}=R,f=K.f,sw=K.sw,out=[],P={},cx=C.cx,w=C.w,h=C.h,hermit=pl==='hermit'&&A;
+ // gills / lung
+ const lung=slug==='birgus-latro';let gi='';[-1,1].forEach(s=>{for(let i=0;i<5;i++){const y=C.y0+h*(.32+i*.09);gi+=K.line([[cx+s*w*.33,y],[cx+s*w*.45,y-h*.03]],lung?'#c9a6b8':'#d99aa8',lung?1.4:2.2)}gi+=K.line([[cx+s*w*.33,C.y0+h*.3],[cx+s*w*.33,C.y0+h*.72]],lung?'#9c5a7c':'#b06a7a',1.2)});out.push(G(122,gi));P[122]=[C.x1-w*.02,C.y0+h*.45];
+ // hepatopancreas
+ let hp='';[-1,1].forEach(s=>{[[.2,.3],[.25,.48],[.2,.64]].forEach(([k,y])=>hp+=K.ell(cx+s*w*k,C.y0+h*y,w*.09,h*.1,'#f0c25e','#b07a2a'))});if(hermit)hp+=K.ell(A.cx,A.y0+A.h*.4,A.w*.3,A.h*.25,'#f0c25e','#b07a2a');out.push(G(121,hp));P[121]=[cx-w*.36,C.y0+h*.6];
+ // gonads H
+ const gid=sex==='f'?109:108,gc=sex==='f'?'#f2a65a':'#f6efe2',gs=sex==='f'?'#c46a1a':'#b9a27c';let gn='';
+ if(hermit){gn=K.ell(A.cx-A.w*.12,A.y0+A.h*.7,A.w*.14,A.h*.12,gc,gs)+K.ell(A.cx+A.w*.12,A.y0+A.h*.7,A.w*.14,A.h*.12,gc,gs)}
+ else{[-1,1].forEach(s=>gn+=K.line([[cx+s*w*.1,C.y0+h*.3],[cx+s*w*.1,C.y0+h*.72]],gs,4.4)+K.line([[cx+s*w*.1,C.y0+h*.3],[cx+s*w*.1,C.y0+h*.72]],gc,3));gn+=K.line([[cx-w*.1,C.y0+h*.5],[cx+w*.1,C.y0+h*.5]],gs,4.4)+K.line([[cx-w*.1,C.y0+h*.5],[cx+w*.1,C.y0+h*.5]],gc,3)}
+ out.push(G(gid,gn));P[gid]=hermit?[A.x1+sw*4,A.y0+A.h*.7]:[cx+w*.12,C.y0+h*.74];
+ // intestine
+ const ge=hermit?A.y1-A.h*.05:C.y1-h*.04;out.push(G(104,K.line([[cx,C.y0+h*.3],[cx,ge]],'#c97b35',2.4)));P[104]=hermit?[A.x0-sw*4,A.y0+A.h*.3]:[cx-w*.06,C.y1-h*.08];
+ // nerve mass
+ out.push(G(111,K.ell(cx,C.y0+h*.62,w*.06,h*.05,'#f7e27a','#a88a1c')+[-1,1].map(s=>[0,1,2,3].map(i=>K.line([[cx,C.y0+h*.62],[cx+s*w*.3,C.y0+h*(.45+i*.1)]],'#d9b93a',.9)).join('')).join('')));P[111]=[cx-w*.18,C.y0+h*.78];
+ // heart
+ out.push(G(106,`<path d="M${f(cx-w*.08)} ${f(C.y0+h*.52)} L${f(cx+w*.08)} ${f(C.y0+h*.52)} L${f(cx+w*.06)} ${f(C.y0+h*.62)} L${f(cx)} ${f(C.y0+h*.66)} L${f(cx-w*.06)} ${f(C.y0+h*.62)} Z" fill="#e2564c" stroke="#8f201a" stroke-width="${f(sw)}"/>`+K.line([[cx,C.y0+h*.52],[cx,C.y0+h*.2]],'#c23a32',1.3)+K.line([[cx-w*.06,C.y0+h*.6],[cx-w*.2,C.y0+h*.8]],'#c23a32',1.1)+K.line([[cx+w*.06,C.y0+h*.6],[cx+w*.2,C.y0+h*.8]],'#c23a32',1.1)));P[106]=[cx+w*.2,C.y0+h*.56];
+ // stomach with mill
+ out.push(G(125,K.ell(cx,C.y0+h*.22,w*.1,h*.09,'#e7a35c','#9b5a22')+[-1,0,1].map(a=>K.line([[cx+a*w*.04,C.y0+h*.19],[cx+a*w*.04,C.y0+h*.25]],'#5a3410',1.6)).join('')));P[125]=[cx+w*.16,C.y0+h*.18];
+ out.push(G(101,K.brain(cx,C.y0+h*.07,w*.12,h*.05)));P[101]=[cx-w*.16,C.y0+h*.05];
+ return {svg:out.join(''),P}}
+// ---------- build ----------
+function build(svg,sex,uk,ps,slug){
+ const pl=plan(ps||[],slug);if(!pl)return null;const bx=id=>box(svg,id);
+ const bb=svg.getBBox();const r0=Math.max(9,13*Math.max(bb.width,bb.height*.62)/400);
+ let R={},res,S;
+ if(pl==='beetle'||pl==='insect'){const H=bx(4),Th=bx(5),A=pl==='beetle'?bx(7):bx(8);if(!H||!Th||!A)return null;R={H,Th,A};S=Math.min(A.w,A.h*.7);if(pl==='insect')S=Math.min(Math.max(A.w,Th.w*.8),A.h*.9)}
+ else if(pl==='centi'||pl==='milli'){const H=bx(4),B=bx(5);if(!H||!B)return null;R={H,B,Ch:bx(3)};S=Math.min(B.w*1.6,60)}
+ else if(pl==='iso'){const H=bx(4),Th=bx(5);if(!H||!Th)return null;R={H,Th,A:bx(8)};S=Math.min(Th.w,Th.h)}
+ else if(pl==='crab'||pl==='hermit'){const C=bx(5);if(!C)return null;R={C,A:bx(8)};S=Math.min(C.w,C.h)*.8}
+ else{let O=bx(8),Pr=bx(4);if(!O)return null;if(!Pr)Pr=sub(O,0,.3);if(pl==='tick'){const sc=bx(5);if(sc){O=fin({x0:Math.min(O.x0,sc.x0),y0:Math.min(O.y0,sc.y0),x1:Math.max(O.x1,sc.x1),y1:Math.max(O.y1,sc.y1)})}}
+  R={P:Pr,O,M:bx(10),Tl:bx(11),Ch:bx(3),Pp:bx(9)};S=Math.min(O.w,O.h)*.9}
+ const K=kit(S);
+ res=(pl==='beetle'||pl==='insect')?insect(R,K,sex,null,pl,slug,ps):(pl==='centi'||pl==='milli')?myria(R,K,sex,null,pl,slug):pl==='iso'?iso(R,K,sex,null,pl):(pl==='crab'||pl==='hermit')?crab(R,K,sex,null,pl,slug):arach(R,K,sex,null,pl,slug);
+ const g=document.createElementNS(NS,'g');g.setAttribute('class','an-ins an-org');g.innerHTML=res.svg;
  svg.insertBefore(g,svg.querySelector('.an-hs'));svg.classList.add('inner');
- const pos={101:[cx-H.w*.13,H.y0+H.h*.48],102:[cx,P.y0+P.h*.5],103:[cx+ew*.4,(m0+m1)/2],104:[cx+ew*.33,ay(.2)],105:[jx-ew*.55,jy-abh*.12],106:[cx,ay(.76)],107:[xl,ay(.38)],108:[cx+gx*1.25,gy+abh*.04],109:[cx+gx*1.25,gy-abh*.12]};
- // keep dots apart from each other: nudge lateral
- pos[106]=[cx+ew*.08,ay(.8)];pos[101]=[H.x1+S*.06,H.y0+H.h*.4];pos[102]=[P.x1+S*.04,P.y0+P.h*.55];pos[107]=[E.x1+S*.05,ay(.3)];
- const xs=Object.values(pos).map(v=>v[0]),x0=Math.min(E.x0,P.x0,...xs)-S*.1,x1=Math.max(E.x1,P.x1,...xs)+S*.1,y0=H.y0-S*.08,y1=E.y1+S*.06;
- api.vb={x:x0,y:y0,width:x1-x0,height:y1-y0};
- const ids=[101,102,103,104,105,106,107,gid];
- return ids.map(id=>{const T=TX[id];return [id,uk?T[3]:T[0],T[1],uk?T[5]:T[2],pos[id].map(v=>+v.toFixed(1))]})}
-const api={ok,build,vb:null};return api})();
+ // order: as drawn reversed (top-most first) then sorted by a fixed priority
+ const PRI=[101,111,112,117,113,125,102,103,110,104,114,126,105,121,106,115,122,132,107,123,116,118,119,120,127,128,129,130,131,124,108,109];
+ const ids=Object.keys(res.P).map(Number).sort((a,b)=>PRI.indexOf(a)-PRI.indexOf(b));
+ // keep labels apart
+ const pos=ids.map(id=>res.P[id].slice());const cxm=bb.x+bb.width/2;
+ for(let it=0;it<30;it++){let moved=false;for(let i=0;i<pos.length;i++)for(let j=0;j<i;j++){const dx=pos[i][0]-pos[j][0],dy=pos[i][1]-pos[j][1],d=Math.hypot(dx,dy),m=r0*2.4;if(d<m){const s=(m-d)/2+.5;let ux=d?dx/d:(pos[i][0]>=cxm?1:-1),uy=d?dy/d:0;pos[i][0]+=ux*s;pos[i][1]+=uy*s;pos[j][0]-=ux*s;pos[j][1]-=uy*s;moved=true}}if(!moved)break}
+ return ids.map((id,i)=>{const t=(V[slug]&&V[slug][id])||(V[pl]&&V[pl][id]),b=T[id];const it=t?t[1]:b[2],ut=t?t[2]:b[4],nm=uk?(b[3]):(t?t[0]:b[0]);
+  let unm=b[3];if(t&&t[0]!==b[0]){const map={'Polmone':'Легеня','Branchie e polmone':'Зябра й легеня'};unm=map[t[0]]||b[3]}
+  return [id,uk?unm:nm,b[1],uk?ut:it,pos[i].map(v=>+v.toFixed(1))]})}
+return {ok,build,plan}})();
 </script>
 <style id="anat-ping">
 .an-hs .ping{fill:none;stroke:#9fd45b;opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:anPing 3s cubic-bezier(.22,1,.36,1) infinite}
@@ -465,7 +628,7 @@ function anatInit(o,s){
   const w1=t1.getComputedTextLength(),w2=t2.getComputedTextLength(),W=w1+w2+fs*2.2,H=fs*2.3,vb=svg.viewBox.baseVal;let tx=x+r*1.9,ty=y;if(tx+W>vb.x+vb.width)tx=x-r*1.9-W;if(tx<vb.x){tx=Math.min(Math.max(x-W/2,vb.x+2),vb.x+vb.width-W-2);ty=y-r*1.9-H/2;if(ty-H/2<vb.y)ty=y+r*1.9+H/2}
   tip.querySelector('rect').setAttribute('x',tx);tip.querySelector('rect').setAttribute('y',ty-H/2);tip.querySelector('rect').setAttribute('width',W);tip.querySelector('rect').setAttribute('height',H);tip.querySelector('rect').setAttribute('rx',H*.22);
   t1.setAttribute('x',tx+fs*.8);t1.setAttribute('y',ty);t2.setAttribute('x',tx+fs*1.4+w1);t2.setAttribute('y',ty)};
- const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};let P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');if(VW==='in'&&window.INT){const Q=INT.build(svg,k,uk());if(Q){P=Q;cur={svg:cur.svg,ps:Q}}}svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
+ const draw=()=>{cur=SP?SP[k]:A;if(uk())cur={svg:cur.svg,ps:cur.ps.map(p=>UK.part(p,s.id,s.g.id,k))};let P=cur.ps;wrap.innerHTML=cur.svg;const svg=wrap.querySelector('svg');if(VW==='in'&&window.INT){const Q=INT.build(svg,k,uk(),(SP?SP[k]:A).ps,o.s);if(Q){P=Q;cur={svg:cur.svg,ps:Q}}}svg.setAttribute('aria-label',t('Schema del corpo','Схема тіла'));const hs=svg.querySelector('.an-hs');
   hs.innerHTML=P.map((p,i)=>`<g data-an="${i}" tabindex="0" role="button" aria-label="${i+1}. ${p[1]}"><circle class="ping" cx="${p[4][0]}" cy="${p[4][1]}" r="13" style="animation-delay:${(i*.35).toFixed(2)}s"/><circle class="halo" cx="${p[4][0]}" cy="${p[4][1]}" r="22"/><circle class="dot" cx="${p[4][0]}" cy="${p[4][1]}" r="13"/><text x="${p[4][0]}" y="${p[4][1]}">${i+1}</text></g>`).join('')+`<g class="an-tip" style="display:none"><rect fill="#1f3a2e"/><text class="t1"></text><text class="t2"></text></g>`;
   svg.removeAttribute('viewBox');const b=svg.classList.contains('inner')?(()=>{const og=svg.querySelector('.an-org');og.style.display='none';hs.style.display='none';const q=svg.getBBox();og.style.display='';hs.style.display='';let x0=q.x,y0=q.y,x1=q.x+q.width,y1=q.y+q.height;((SP?SP[k]:A).ps).forEach(pp=>{const [x,y]=pp[4];x0=Math.min(x0,x-22);y0=Math.min(y0,y-22);x1=Math.max(x1,x+22);y1=Math.max(y1,y+22)});return {x:x0,y:y0,width:x1-x0,height:y1-y0}})():svg.getBBox(),m=14;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);
   const vw=Math.max(b.width,b.height*.62)+2*m,sc=(svg.getBoundingClientRect().width||1)/(b.width+2*m),r=Math.max(9,13*vw/400,11/sc);
